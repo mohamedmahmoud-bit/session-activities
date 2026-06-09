@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النص التفاعلي — اختفاء الباحث</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F9F5F0;--cream-dk:#EDE6DB;--mint:#64D9AD;--mint-dk:#3BB58A;--mint-lt:#C8F5E5;--yellow:#FFE164;--yw-dk:#C8A800;--black:#1A1A1A;--gray:#8C8579;--gray-lt:#C5BFB8;--blue:#4A9EE0;--red:#FF5A5A;--white:#FFFFFF;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Naskh Arabic',serif;background:var(--cream);color:var(--black);min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(180,165,150,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(180,165,150,.15) 1px,transparent 1px);background-size:25px 25px;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.session-tag{background:var(--black);color:var(--yellow);font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;border:2px solid var(--black);}
+.bloom-tag{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);}
+.progress-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);margin-bottom:8px;text-align:center;}
+.progress-wrap{background:var(--cream-dk);border-radius:8px;height:10px;margin-bottom:20px;overflow:hidden;border:1.5px solid var(--gray-lt);}
+.progress-bar{background:var(--yellow);height:100%;border-radius:8px;width:0%;transition:width 0.5s ease;}
+
+/* text card */
+.text-card{background:var(--black);border-radius:16px;padding:22px 26px;margin-bottom:20px;border:2px solid #333;}
+.text-card-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;color:var(--gray-lt);margin-bottom:16px;display:flex;align-items:center;gap:6px;}
+.text-card-label span{color:var(--yellow);}
+.sentence{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;}
+.sentence:last-child{margin-bottom:0;}
+.sent-num{background:var(--yellow);border-radius:4px;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--black);margin-top:4px;flex-shrink:0;}
+.sent-text{font-size:16px;color:white;line-height:2.2;}
+.vocab-word{background:var(--yellow);color:var(--black);border-radius:4px;padding:0 5px;cursor:pointer;font-weight:700;border:none;font-family:'Noto Naskh Arabic',serif;font-size:16px;transition:all 0.15s;display:inline;}
+.vocab-word:hover{background:var(--yw-dk);transform:scale(1.05);}
+.vocab-word.discovered{background:var(--mint);color:var(--black);}
+
+/* popup */
+.popup-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;padding:20px;}
+.popup-overlay.show{display:flex;}
+.popup-card{background:white;border-radius:16px;padding:24px;max-width:380px;width:100%;border:3px solid var(--black);box-shadow:6px 6px 0 var(--black);}
+.popup-word{font-family:'Noto Sans Arabic',sans-serif;font-size:26px;font-weight:700;color:var(--black);margin-bottom:6px;text-align:center;}
+.popup-meaning{font-size:15px;color:var(--gray);margin-bottom:12px;text-align:center;line-height:1.9;}
+.popup-example{background:var(--cream);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--black);line-height:1.9;margin-bottom:14px;border:1.5px solid var(--cream-dk);}
+.popup-close{background:var(--black);color:var(--yellow);border:2px solid var(--black);border-radius:10px;padding:10px 24px;font-family:'Noto Sans Arabic',sans-serif;font-size:15px;font-weight:700;cursor:pointer;width:100%;}
+
+/* tracker */
+.vocab-tracker{background:white;border-radius:12px;padding:14px 18px;margin-bottom:20px;border:2px solid var(--cream-dk);}
+.tracker-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;color:var(--gray);margin-bottom:10px;}
+.tracker-pills{display:flex;flex-wrap:wrap;gap:6px;}
+.tracker-pill{border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;border:2px solid var(--gray-lt);background:var(--cream-dk);color:var(--gray-lt);transition:all 0.3s;}
+.tracker-pill.found{border-color:var(--mint-dk);background:var(--mint-lt);color:var(--mint-dk);}
+
+/* secret */
+#secretPanel{display:none;background:var(--black);border:3px solid var(--yellow);border-radius:16px;padding:22px 26px;margin-bottom:20px;text-align:center;box-shadow:5px 5px 0 var(--yellow);}
+.secret-code{font-family:'Noto Sans Arabic',sans-serif;font-size:36px;font-weight:700;color:var(--yellow);letter-spacing:4px;margin-bottom:10px;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:white;padding:10px 22px;border-radius:30px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;z-index:200;transition:transform 0.35s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;border-radius:2px;animation:confettiFall linear forwards;z-index:300;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="session-tag">S1 · النص التفاعلي</div>
+    <div class="bloom-tag">تذكُّر + فهم</div>
+  </div>
+  <div class="progress-label" id="progressLabel">اكتشف ٠ من ٧ مفردات</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div class="text-card">
+    <div class="text-card-label"><span>✦</span> اختفاء الباحث — الجلسة الأولى: قبل الاختفاء بساعات</div>
+
+    <div class="sentence">
+      <div class="sent-num">١</div>
+      <div class="sent-text">في مساءٍ عاصفٍ كانت أضواءُ مركزِ الأبحاثِ <button class="vocab-word" data-id="6">تَتَلَألَأ</button> خلفَ الواجهةِ الزجاجية، بينما كان الباحثُ أمينٌ <button class="vocab-word" data-id="5">يُوَاصِل</button> عملَه على مشروعٍ يحيطُ به قدرٌ كبيرٌ من <button class="vocab-word" data-id="0">السِّرِّيَّة</button>.</div>
+    </div>
+    <div class="sentence">
+      <div class="sent-num">٢</div>
+      <div class="sent-text">وقبلَ منتصفِ الليلِ بساعاتٍ معدودة، أرسلَ أمينٌ إلى مديرِ المركزِ رسالةً <button class="vocab-word" data-id="1">مُقْتَضَبَة</button> جاءَ فيها: «إذا حدثَ لي شيءٌ غيرُ متوقع، فابحثوا في الملفِّ رقم ٣٧».</div>
+    </div>
+    <div class="sentence">
+      <div class="sent-num">٣</div>
+      <div class="sent-text">أثارتِ الرسالةُ <button class="vocab-word" data-id="2">ارْتِيَابَ</button> المدير، غيرَ أنَّه ظنَّها نتيجةَ الإرهاقِ الذي لازمَ الباحثَ خلالَ الأسابيعِ الأخيرة.</div>
+    </div>
+    <div class="sentence">
+      <div class="sent-num">٤</div>
+      <div class="sent-text">وفي صباحِ اليومِ التالي، اكتشفَ العاملونَ أنَّ مكتبَ أمينٍ خالٍ تمامًا، وأنَّ حاسوبَه أُغلقَ بطريقةٍ <button class="vocab-word" data-id="3">مُتَعَمِّدَة</button> بعدَ منتصفِ الليل.</div>
+    </div>
+    <div class="sentence">
+      <div class="sent-num">٥</div>
+      <div class="sent-text">لكنَّ الأمرَ الأكثرَ غرابةً كان اختفاءَ الملفِّ رقم ٣٧ من <button class="vocab-word" data-id="4">قَاعِدَةِ البَيَانَات</button>، وكأنَّه لم يكن موجودًا أصلًا.</div>
+    </div>
+  </div>
+
+  <div class="vocab-tracker">
+    <div class="tracker-label">المفردات السبع — انقر على كل كلمة مُظلَّلة لاكتشاف معناها</div>
+    <div class="tracker-pills" id="trackerPills"></div>
+  </div>
+
+  <div id="secretPanel">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray-lt);margin-bottom:12px;">🎉 اكتشفت المفردات السبع كلها!</div>
+    <div class="secret-code">مُقْتَضَبَة</div>
+    <div style="font-size:13px;color:var(--gray-lt);font-family:'Noto Sans Arabic',sans-serif;margin-bottom:8px;">هذه هي كلمتك السرية لهذا النشاط</div>
+    <div style="font-size:12px;color:var(--mint);font-family:'Noto Sans Arabic',sans-serif;background:rgba(100,217,173,0.1);border-radius:8px;padding:6px 14px;display:inline-block;">📢 أعطِ الكلمة السرية للمعلم حين يطلبها</div>
+  </div>
+</div>
+
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-card">
+    <div class="popup-word" id="popupWord"></div>
+    <div class="popup-meaning" id="popupMeaning"></div>
+    <div class="popup-example" id="popupExample"></div>
+    <button class="popup-close" id="popupClose">فهمت ✓</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const VOCAB=[
+  {id:0,word:"السِّرِّيَّة",meaning:"إحاطة الأمر بالكتمان وعدم الإفصاح عنه",example:"يعملُ الفريقُ على المشروعِ في سرية تامة — لا أحدَ خارجَ المختبرِ يعلمُ شيئاً."},
+  {id:1,word:"مُقْتَضَبَة",meaning:"قصيرة موجزة لا تفصيل فيها ولا توضيح",example:"أرسلَ رسالةً مقتضبةً لا تتجاوزُ سطرين، وتركَ الجميعَ في حيرة."},
+  {id:2,word:"ارْتِيَاب",meaning:"شك وقلق داخلي تجاه شيء يبدو غير طبيعي",example:"أحسَّ المحققُ بارتيابٍ حين لاحظَ أنَّ الباب لم يُغلق بالطريقةِ المعتادة."},
+  {id:3,word:"مُتَعَمِّدَة",meaning:"مقصودة بإرادة واضحة وليست عرضية أو مصادفة",example:"كانَ الكسرُ متعمَّداً — الزجاجةُ لم تسقط بل أُلقيت."},
+  {id:4,word:"قَاعِدَة البَيَانَات",meaning:"منظومة مُنظَّمة لحفظ المعلومات وتنظيمها واسترجاعها",example:"يحتفظُ المركزُ بجميعِ ملفاتِ الأبحاثِ في قاعدةِ بياناتٍ آمنة."},
+  {id:5,word:"يُوَاصِل",meaning:"يستمر في عمله دون توقف أو انقطاع",example:"واصلَ الباحثُ عملَه حتى الفجر رغمَ الإرهاقِ الشديد."},
+  {id:6,word:"تَتَلَألَأ",meaning:"تضيء وتلمع بتقطع كلمعان النجوم",example:"تتلألأُ أضواءُ المدينةِ من بعيدٍ كأنها نجومٌ منثورة."},
+];
+const discovered=new Set();
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function launchConfetti(){const colors=['#FFE164','#64D9AD','#FF9B42','#4A9EE0','#A78BFA','#FF5A5A'];for(let i=0;i<80;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*0.8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}}
+function updateProgress(){
+  const count=discovered.size,total=VOCAB.length;
+  const ar=['٠','١','٢','٣','٤','٥','٦','٧'];
+  document.getElementById('progressBar').style.width=(count/total*100)+'%';
+  document.getElementById('progressLabel').textContent=`اكتشف ${ar[count]} من ${ar[total]} مفردات`;
+  document.querySelectorAll('.tracker-pill').forEach(pill=>{if(discovered.has(parseInt(pill.dataset.id)))pill.classList.add('found');});
+  if(count===total){document.getElementById('secretPanel').style.display='block';document.getElementById('secretPanel').scrollIntoView({behavior:'smooth',block:'center'});launchConfetti();showToast('🎉 الكلمة السرية: مُقْتَضَبَة');}
+}
+function openPopup(id){
+  const v=VOCAB.find(x=>x.id===id);
+  document.getElementById('popupWord').textContent=v.word;
+  document.getElementById('popupMeaning').textContent=v.meaning;
+  document.getElementById('popupExample').textContent='مثال: '+v.example;
+  document.getElementById('popupOverlay').classList.add('show');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const pills=document.getElementById('trackerPills');
+  VOCAB.forEach(v=>{const pill=document.createElement('div');pill.className='tracker-pill';pill.dataset.id=v.id;pill.textContent=v.word;pills.appendChild(pill);});
+  document.querySelectorAll('.vocab-word').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id=parseInt(btn.dataset.id);
+      if(!discovered.has(id)){discovered.add(id);btn.classList.add('discovered');showToast('✓ '+VOCAB[id].word+' — '+VOCAB[id].meaning.slice(0,24)+'...');updateProgress();}
+      openPopup(id);
+    });
+  });
+  document.getElementById('popupClose').addEventListener('click',()=>document.getElementById('popupOverlay').classList.remove('show'));
+  document.getElementById('popupOverlay').addEventListener('click',e=>{if(e.target===document.getElementById('popupOverlay'))document.getElementById('popupOverlay').classList.remove('show');});
+});
+</script>
+</body>
+</html>

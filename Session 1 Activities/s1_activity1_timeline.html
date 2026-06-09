@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نشاط ١ — ترتيب الأحداث</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F9F5F0;--cream-dk:#EDE6DB;--mint:#64D9AD;--mint-dk:#3BB58A;--mint-lt:#C8F5E5;--yellow:#FFE164;--yw-dk:#C8A800;--black:#1A1A1A;--gray:#8C8579;--gray-lt:#C5BFB8;--orange:#FF9B42;--blue:#4A9EE0;--red:#FF5A5A;--green:#22C55E;--white:#FFFFFF;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Naskh Arabic',serif;background:var(--cream);color:var(--black);min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(180,165,150,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(180,165,150,.15) 1px,transparent 1px);background-size:25px 25px;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.session-tag{background:var(--orange);color:white;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;border:2px solid var(--black);}
+
+/* Text ref */
+.text-card{background:var(--black);border-radius:12px;padding:16px 20px;margin-bottom:20px;}
+.text-lbl{font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray-lt);margin-bottom:10px;}
+.text-lbl span{color:var(--yellow);}
+.t-row{display:flex;gap:8px;margin-bottom:6px;}
+.t-num{background:var(--yellow);border-radius:3px;width:18px;height:18px;min-width:18px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:10px;font-weight:700;color:var(--black);margin-top:2px;flex-shrink:0;}
+.t-body{font-size:13px;color:white;line-height:1.9;}
+
+/* Instructions */
+.instructions{background:var(--blue);border-radius:12px;padding:14px 18px;margin-bottom:24px;color:white;}
+.instr-title{font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;}
+.instr-body{font-size:13px;line-height:1.9;opacity:.95;}
+
+/* Events pool */
+.pool-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;color:var(--gray);margin-bottom:10px;}
+.events-pool{display:flex;flex-direction:column;gap:8px;margin-bottom:24px;padding:12px;background:white;border-radius:12px;border:2px dashed var(--gray-lt);min-height:60px;}
+.event-card{background:white;border:2.5px solid var(--black);border-radius:10px;padding:10px 14px;font-size:14px;cursor:grab;user-select:none;transition:all 0.15s;box-shadow:3px 3px 0 var(--black);display:flex;align-items:flex-start;gap:8px;}
+.event-card:active{cursor:grabbing;}
+.event-card.dragging{opacity:.4;}
+.event-card.placed{opacity:.4;border-style:dashed;cursor:default;}
+.event-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+
+/* Timeline */
+.timeline-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;color:var(--gray);margin-bottom:12px;}
+.timeline{display:flex;flex-direction:column;gap:0;margin-bottom:20px;}
+.tl-slot{display:flex;gap:0;align-items:stretch;}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:48px;flex-shrink:0;}
+.tl-dot{width:16px;height:16px;border-radius:50%;border:3px solid var(--black);background:var(--cream);flex-shrink:0;margin-top:14px;z-index:1;}
+.tl-dot.filled{background:var(--yellow);}
+.tl-dot.correct{background:var(--green);border-color:var(--green);}
+.tl-line{width:3px;background:var(--gray-lt);flex:1;}
+.tl-line.last{display:none;}
+.tl-slot:last-child .tl-line{display:none;}
+.tl-num{font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray);width:100%;text-align:center;margin-top:12px;}
+.tl-drop{flex:1;margin:8px 8px 8px 0;min-height:52px;background:var(--cream-dk);border-radius:10px;border:2.5px dashed var(--gray-lt);display:flex;align-items:center;padding:0 12px;transition:all 0.2s;}
+.tl-drop.drag-over{border-color:var(--orange);background:var(--orangelt,#FFF0E0);}
+.tl-drop.has-card{background:white;border-style:solid;border-color:var(--black);}
+.tl-drop.correct-slot{background:var(--mint-lt);border-color:var(--mint-dk);}
+.tl-drop.wrong-slot{background:#FFE4E4;border-color:var(--red);animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* actions */
+.action-row{display:flex;gap:10px;margin-bottom:16px;}
+.action-btn{flex:1;border-radius:12px;padding:13px;font-family:'Noto Sans Arabic',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:2px solid var(--black);transition:all 0.15s;}
+.action-btn.primary{background:var(--black);color:var(--yellow);}
+.action-btn.secondary{background:white;color:var(--black);}
+.action-btn:disabled{opacity:.4;cursor:default;}
+
+/* score */
+.score-bar{background:white;border-radius:10px;padding:12px 16px;margin-bottom:14px;border:2px solid var(--cream-dk);display:flex;align-items:center;justify-content:space-between;}
+
+/* secret */
+#secretPanel{display:none;background:var(--black);border:3px solid var(--yellow);border-radius:16px;padding:22px 26px;margin-bottom:20px;text-align:center;box-shadow:5px 5px 0 var(--yellow);}
+.secret-code{font-family:'Noto Sans Arabic',sans-serif;font-size:36px;font-weight:700;color:var(--yellow);letter-spacing:4px;margin-bottom:10px;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:white;padding:10px 22px;border-radius:30px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;z-index:200;transition:transform 0.35s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;border-radius:2px;animation:confettiFall linear forwards;z-index:300;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="session-tag">نشاط ١ · ترتيب الأحداث</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);">You Do Together · S1</div>
+  </div>
+
+  <div class="text-card">
+    <div class="text-lbl"><span>📖</span> النص — اقرأه قبل البدء</div>
+    <div class="t-row"><div class="t-num">١</div><div class="t-body">في مساءٍ عاصفٍ كانت أضواءُ مركزِ الأبحاثِ تَتَلَألَأ خلفَ الواجهةِ الزجاجية، بينما كان الباحثُ أمينٌ يُوَاصِل عملَه على مشروعٍ تكتنفُه السِّرِّيَّة.</div></div>
+    <div class="t-row"><div class="t-num">٢</div><div class="t-body">وقبلَ منتصفِ الليلِ بساعاتٍ معدودة، أرسلَ أمينٌ رسالةً مُقْتَضَبَة: «إذا حدثَ لي شيءٌ غير متوقع، فابحثوا في الملفِّ رقم ٣٧».</div></div>
+    <div class="t-row"><div class="t-num">٣</div><div class="t-body">أثارتِ الرسالةُ ارْتِيَابَ المدير، غيرَ أنَّه ظنَّها نتيجةَ الإرهاق.</div></div>
+    <div class="t-row"><div class="t-num">٤</div><div class="t-body">وفي صباحِ اليومِ التالي، وجدَ العاملونَ مكتبَ أمينٍ خاليًا وحاسوبَه أُغلقَ بطريقةٍ مُتَعَمِّدَة بعدَ منتصفِ الليل.</div></div>
+    <div class="t-row"><div class="t-num">٥</div><div class="t-body">لكنَّ الأكثرَ غرابةً كان اختفاءُ الملفِّ رقم ٣٧ من قَاعِدَةِ البَيَانَات، وكأنَّه لم يكن موجودًا أصلًا.</div></div>
+  </div>
+
+  <div class="instructions">
+    <div class="instr-title">📌 المهمة</div>
+    <div class="instr-body">الأحداث الخمسة أدناه مرتبة بشكل عشوائي. اسحب كل حدث إلى موضعه الصحيح في التسلسل الزمني.</div>
+  </div>
+
+  <div class="pool-label">بطاقات الأحداث — اسحب كل بطاقة إلى المكان الصحيح</div>
+  <div class="events-pool" id="eventsPool"></div>
+
+  <div class="timeline-label">التسلسل الزمني — من الأقدم إلى الأحدث</div>
+  <div class="timeline" id="timeline"></div>
+
+  <div class="score-bar">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray);">النتيجة</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:16px;font-weight:700;" id="scoreVal">٠ / ٥</div>
+  </div>
+  <div class="action-row">
+    <button class="action-btn primary" id="checkBtn">تحقق من الترتيب ✓</button>
+    <button class="action-btn secondary" id="resetBtn">إعادة المحاولة 🔄</button>
+  </div>
+
+  <div id="secretPanel">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray-lt);margin-bottom:12px;">🎉 رتَّبت أحداث القصة بشكل صحيح!</div>
+    <div class="secret-code">ارْتِيَاب</div>
+    <div style="font-size:13px;color:var(--gray-lt);font-family:'Noto Sans Arabic',sans-serif;margin-bottom:8px;">هذه هي كلمتك السرية لهذا النشاط</div>
+    <div style="font-size:12px;color:var(--mint);font-family:'Noto Sans Arabic',sans-serif;background:rgba(100,217,173,0.1);border-radius:8px;padding:6px 14px;display:inline-block;">📢 أعطِ الكلمة السرية للمعلم حين يطلبها</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const EVENTS = [
+  {id:0, text:"أمين يُواصل عملَه في مساءٍ عاصفٍ على مشروعٍ سري", icon:"🔬", correctSlot:0},
+  {id:1, text:"أمين يُرسل رسالةً مقتضبة للمدير عن الملف رقم ٣٧", icon:"📧", correctSlot:1},
+  {id:2, text:"المدير يشعر بارتياب لكنه يعزو الأمر إلى إرهاق أمين", icon:"🤔", correctSlot:2},
+  {id:3, text:"العاملون يكتشفون المكتب خاليًا والحاسوب مُغلقاً بتعمُّد", icon:"🚪", correctSlot:3},
+  {id:4, text:"اختفاء الملف ٣٧ من قاعدة البيانات كأنه لم يكن", icon:"💾", correctSlot:4},
+];
+
+const arabicNums = ['٠','١','٢','٣','٤','٥'];
+const slotLabels = ['أولاً','ثانياً','ثالثاً','رابعاً','خامساً'];
+let placements = {}; // slotIdx -> eventId
+let checked = false;
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function launchConfetti(){const colors=['#FFE164','#64D9AD','#FF9B42','#4A9EE0','#A78BFA'];for(let i=0;i<70;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*0.8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}}
+
+function buildPool() {
+  const pool = document.getElementById('eventsPool');
+  pool.innerHTML = '';
+  // shuffle
+  const remaining = EVENTS.filter(e => !Object.values(placements).includes(e.id));
+  remaining.sort(()=>Math.random()-0.5);
+  remaining.forEach(ev => {
+    const card = createCard(ev);
+    pool.appendChild(card);
+  });
+}
+
+function createCard(ev) {
+  const card = document.createElement('div');
+  card.className = 'event-card';
+  card.draggable = true;
+  card.dataset.id = ev.id;
+  card.innerHTML = `<span class="event-icon">${ev.icon}</span><span>${ev.text}</span>`;
+  card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', ev.id); card.classList.add('dragging'); });
+  card.addEventListener('dragend', () => card.classList.remove('dragging'));
+  card.addEventListener('touchstart', handleTouchStart, {passive:true});
+  card.addEventListener('touchmove', handleTouchMove, {passive:false});
+  card.addEventListener('touchend', handleTouchEnd);
+  return card;
+}
+
+function buildTimeline() {
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'tl-slot';
+    slot.innerHTML = `
+      <div class="tl-left">
+        <div class="tl-num">${slotLabels[i]}</div>
+        <div class="tl-dot ${placements[i]!==undefined?'filled':''}" id="dot-${i}"></div>
+        <div class="tl-line ${i===4?'last':''}"></div>
+      </div>
+      <div class="tl-drop ${placements[i]!==undefined?'has-card':''}" id="slot-${i}" data-slot="${i}"></div>
+    `;
+    tl.appendChild(slot);
+    const drop = slot.querySelector('.tl-drop');
+    if (placements[i] !== undefined) {
+      const ev = EVENTS.find(e => e.id === placements[i]);
+      const placed = document.createElement('div');
+      placed.style.cssText = 'display:flex;align-items:flex-start;gap:8px;width:100%;font-size:14px;';
+      placed.innerHTML = `<span style="font-size:16px;flex-shrink:0">${ev.icon}</span><span style="flex:1">${ev.text}</span><button data-slot="${i}" class="remove-btn" style="background:none;border:none;cursor:pointer;font-size:16px;opacity:.5;padding:0;flex-shrink:0;">✕</button>`;
+      placed.querySelector('.remove-btn').addEventListener('click', () => { delete placements[i]; buildTimeline(); buildPool(); updateScore(); });
+      drop.appendChild(placed);
+    }
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag-over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('drag-over'));
+    drop.addEventListener('drop', e => {
+      e.preventDefault();
+      drop.classList.remove('drag-over');
+      const id = parseInt(e.dataTransfer.getData('text/plain'));
+      if (!isNaN(id) && placements[i] === undefined) {
+        placements[i] = id;
+        buildTimeline();
+        buildPool();
+        updateScore();
+      }
+    });
+  }
+}
+
+function updateScore() {
+  if (checked) return;
+  const placed = Object.keys(placements).length;
+  document.getElementById('scoreVal').textContent = arabicNums[placed] + ' / ٥ مُوضَّعة';
+}
+
+let touchCard=null,touchClone=null,touchEventId=null;
+function handleTouchStart(e){touchCard=e.currentTarget;touchEventId=parseInt(touchCard.dataset.id);const touch=e.touches[0];touchClone=touchCard.cloneNode(true);touchClone.style.cssText=`position:fixed;left:${touch.clientX-80}px;top:${touch.clientY-20}px;z-index:500;opacity:.85;pointer-events:none;width:200px;border:2.5px solid #1A1A1A;border-radius:10px;background:white;padding:10px 14px;`;document.body.appendChild(touchClone);}
+function handleTouchMove(e){e.preventDefault();const touch=e.touches[0];if(touchClone){touchClone.style.left=(touch.clientX-80)+'px';touchClone.style.top=(touch.clientY-20)+'px';}}
+function handleTouchEnd(e){if(touchClone){touchClone.remove();touchClone=null;}const touch=e.changedTouches[0];const el=document.elementFromPoint(touch.clientX,touch.clientY);const drop=el?el.closest('.tl-drop'):null;if(drop&&touchEventId!==undefined){const slotIdx=parseInt(drop.dataset.slot);if(placements[slotIdx]===undefined){placements[slotIdx]=touchEventId;buildTimeline();buildPool();updateScore();}}touchCard=null;touchEventId=null;}
+
+document.getElementById('checkBtn').addEventListener('click', () => {
+  if (Object.keys(placements).length < 5) { showToast('📌 ضع جميع الأحداث الخمسة أولاً'); return; }
+  checked = true;
+  let score = 0;
+  for (let i = 0; i < 5; i++) {
+    const ev = EVENTS.find(e => e.id === placements[i]);
+    const drop = document.getElementById('slot-'+i);
+    const dot = document.getElementById('dot-'+i);
+    if (ev && ev.correctSlot === i) {
+      drop.classList.add('correct-slot');
+      dot.classList.add('correct');
+      score++;
+    } else {
+      drop.classList.add('wrong-slot');
+      setTimeout(()=>drop.classList.remove('wrong-slot'),600);
+    }
+  }
+  document.getElementById('scoreVal').textContent = arabicNums[score] + ' / ٥ صحيح';
+  if (score === 5) {
+    document.getElementById('secretPanel').style.display = 'block';
+    document.getElementById('secretPanel').scrollIntoView({behavior:'smooth',block:'center'});
+    launchConfetti();
+    showToast('🎉 الكلمة السرية: ارْتِيَاب');
+    document.getElementById('checkBtn').disabled = true;
+  } else {
+    showToast(`${arabicNums[score]} من ٥ صحيح — راجع المواضع الخاطئة`);
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  placements = {}; checked = false;
+  document.getElementById('secretPanel').style.display = 'none';
+  document.getElementById('checkBtn').disabled = false;
+  document.getElementById('scoreVal').textContent = '٠ / ٥';
+  buildTimeline(); buildPool();
+});
+
+document.addEventListener('DOMContentLoaded', () => { buildTimeline(); buildPool(); });
+</script>
+</body>
+</html>

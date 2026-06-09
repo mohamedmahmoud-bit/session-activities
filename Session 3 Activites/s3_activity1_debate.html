@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نشاط ١ — هل كان قرار أمين صحيحاً؟</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F9F5F0;--cream-dk:#EDE6DB;--mint:#64D9AD;--mint-dk:#3BB58A;--mint-lt:#C8F5E5;--yellow:#FFE164;--yw-dk:#C8A800;--ywlt:#FFFACD;--black:#1A1A1A;--gray:#8C8579;--gray-lt:#C5BFB8;--orange:#FF9B42;--orangelt:#FFF0E0;--blue:#4A9EE0;--bluelt:#DBEAFE;--red:#FF5A5A;--green:#22C55E;--purple:#A78BFA;--purplelt:#EDE9FE;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Naskh Arabic',serif;background:var(--cream);color:var(--black);min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(180,165,150,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(180,165,150,.15) 1px,transparent 1px);background-size:25px 25px;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.session-tag{background:var(--orange);color:white;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;border:2px solid var(--black);}
+.text-card{background:var(--black);border-radius:12px;padding:16px 20px;margin-bottom:20px;}
+.t-row{display:flex;gap:8px;margin-bottom:6px;}
+.t-num{background:var(--yellow);border-radius:3px;width:18px;height:18px;min-width:18px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:10px;font-weight:700;color:var(--black);margin-top:2px;flex-shrink:0;}
+.t-body{font-size:13px;color:white;line-height:1.9;}
+.instructions{background:var(--blue);border-radius:12px;padding:14px 18px;margin-bottom:24px;color:white;}
+.instr-title{font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;}
+.instr-body{font-size:13px;line-height:1.9;opacity:.95;}
+
+/* Position picker */
+.positions-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px;}
+.pos-btn{border-radius:14px;padding:16px 18px;font-family:'Noto Naskh Arabic',serif;font-size:15px;font-weight:700;cursor:pointer;text-align:right;transition:all 0.2s;border:3px solid transparent;}
+.pos-btn.pos-a{background:white;border-color:var(--blue);}
+.pos-btn.pos-b{background:white;border-color:var(--red);}
+.pos-btn.pos-a:hover{background:var(--bluelt);transform:translateY(-2px);}
+.pos-btn.pos-b:hover{background:#FFE4E4;transform:translateY(-2px);}
+.pos-btn.selected-a{background:var(--bluelt);border-color:var(--blue);box-shadow:4px 4px 0 var(--blue);}
+.pos-btn.selected-b{background:#FFE4E4;border-color:var(--red);box-shadow:4px 4px 0 var(--red);}
+.pos-icon{font-size:24px;margin-bottom:6px;}
+.pos-title{font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px;}
+
+/* Evidence builder */
+.ev-section{display:none;}
+.ev-section.show{display:block;}
+.ev-header{border-radius:10px 10px 0 0;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;}
+.ev-body{background:white;border:2px solid var(--black);border-top:none;border-radius:0 0 10px 10px;padding:16px 18px;margin-bottom:16px;}
+.ev-step{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--cream-dk);}
+.ev-step:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.ev-step-lbl{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;color:var(--gray);margin-bottom:8px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
+.chip{border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;border:2px solid var(--cream-dk);background:var(--cream);transition:all 0.15s;}
+.chip:hover{border-color:var(--orange);}
+.chip.correct-chip{border-color:var(--mint-dk);background:var(--mint-lt);cursor:default;}
+.chip.wrong-chip{border-color:var(--red);background:#FFE4E4;animation:shake .4s;cursor:default;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ev-fb{display:none;margin-top:6px;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.8;}
+.ev-fb.show{display:block;}
+.ev-fb.correct{background:var(--mint-lt);border:1.5px solid var(--mint-dk);color:var(--mint-dk);}
+.ev-fb.hint{background:var(--ywlt);border:1.5px solid var(--yw-dk);color:#7c5e00;}
+.counter-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.summary-card{display:none;background:var(--black);border-radius:12px;padding:16px 20px;margin-bottom:14px;text-align:center;}
+.summary-card.show{display:block;}
+#secretPanel{display:none;background:var(--black);border:3px solid var(--yellow);border-radius:16px;padding:22px 26px;margin-bottom:20px;text-align:center;box-shadow:5px 5px 0 var(--yellow);}
+.secret-code{font-family:'Noto Sans Arabic',sans-serif;font-size:36px;font-weight:700;color:var(--yellow);letter-spacing:4px;margin-bottom:10px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:white;padding:10px 22px;border-radius:30px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;z-index:200;transition:transform 0.35s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;border-radius:2px;animation:confettiFall linear forwards;z-index:300;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="session-tag">نشاط ١ · المناظرة</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);">You Do Together · S3</div>
+  </div>
+
+  <div class="text-card">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray-lt);margin-bottom:10px;"><span style="color:var(--yellow);">📖</span> النص — ارجع إليه في كل خطوة</div>
+    <div class="t-row"><div class="t-num">١</div><div class="t-body">قادت القرائن ناصراً إلى محطة قطارات قديمة <strong style="color:var(--yellow)">اندثر</strong> استعمالها، وباتت <strong style="color:var(--yellow)">معزولة</strong> عن حركة المدينة.</div></div>
+    <div class="t-row"><div class="t-num">٢</div><div class="t-body">في قاعة <strong style="color:var(--yellow)">مهجورة</strong> عثر على حقيبة معدنية خلف جدار <strong style="color:var(--yellow)">متصدع</strong>.</div></div>
+    <div class="t-row"><div class="t-num">٣</div><div class="t-body">وثائق تشير لمشروع طاقة سري قد يُحدث <strong style="color:var(--yellow)">تحولاً</strong> كبيراً.</div></div>
+    <div class="t-row"><div class="t-num">٤</div><div class="t-body">رسالة بخط أمين: لم <strong style="color:var(--yellow)">يُختطف</strong> — اختار الاختفاء بإرادته.</div></div>
+    <div class="t-row"><div class="t-num">٥</div><div class="t-body">«هل ستكشفون الحقيقة أم ستُبقونها <strong style="color:var(--yellow)">طيَّ الكتمان</strong>؟»</div></div>
+  </div>
+
+  <div class="instructions">
+    <div class="instr-title">⚖️ المناظرة — قرِّر موقفك أولاً</div>
+    <div class="instr-body">السؤال: <strong>هل كان قرار أمين بالاختفاء طوعاً قراراً صحيحاً؟</strong><br>اختر موقفك، ثم ابنِ ٣ حجج مدعومة بأدلة مباشرة من النص.</div>
+  </div>
+
+  <!-- Position picker -->
+  <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;margin-bottom:12px;">أولاً — اختر موقفك:</div>
+  <div class="positions-row">
+    <div class="pos-btn pos-a" id="posA" onclick="pickPos('A')">
+      <div class="pos-icon">✅</div>
+      <div class="pos-title">نعم — كان قراره صحيحاً</div>
+      <div style="font-size:13px;line-height:1.7;">حماية نفسه وكشف الحقيقة بطريقته الخاصة.</div>
+    </div>
+    <div class="pos-btn pos-b" id="posB" onclick="pickPos('B')">
+      <div class="pos-icon">❌</div>
+      <div class="pos-title">لا — كان عليه المواجهة</div>
+      <div style="font-size:13px;line-height:1.7;">الاختفاء أثار القلق وترك الحقيقة طيَّ الكتمان.</div>
+    </div>
+  </div>
+
+  <div class="ev-section" id="evSection">
+    <div class="ev-header" id="evHeader">
+      <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;color:white;" id="evTitle">ابنِ حجتك</div>
+      <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:rgba(255,255,255,.7);" id="evCounter">٠ / ٣ حجج</div>
+    </div>
+    <div class="ev-body" id="evBody"></div>
+  </div>
+
+  <div class="summary-card" id="summaryCard">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:16px;font-weight:700;color:var(--yellow);margin-bottom:8px;">🎯 حجتك مكتملة!</div>
+    <div style="font-size:14px;color:#ccc;" id="summaryText"></div>
+  </div>
+
+  <div id="secretPanel">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray-lt);margin-bottom:12px;">⚖️ بنيت موقفاً محكماً بأدلة من النص!</div>
+    <div class="secret-code">مُتَصَدِّع</div>
+    <div style="font-size:13px;color:var(--gray-lt);font-family:'Noto Sans Arabic',sans-serif;margin-bottom:8px;">هذه هي كلمتك السرية لهذا النشاط</div>
+    <div style="font-size:12px;color:var(--mint);font-family:'Noto Sans Arabic',sans-serif;background:rgba(100,217,173,0.1);border-radius:8px;padding:6px 14px;display:inline-block;">📢 أعطِ الكلمة السرية للمعلم حين يطلبها</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const POSITIONS = {
+  A: {
+    color:'var(--blue)', headerBg:'#1e40af', label:'نعم — قرار أمين كان صحيحاً',
+    steps:[
+      {
+        lbl:'الحجة الأولى — ما الدليل على أن أمين كان في خطر حقيقي يستدعي الاختفاء؟',
+        chips:[
+          {t:'أرسل رسالة تحذيرية قبل اختفائه — لم يختفِ مصادفةً',c:true,fb:'✓ دقيق — الرسالة المقتضبة في S1 تثبت أن أمين توقَّع الخطر وخطَّط له. الاختفاء كان استباقياً واعياً.'},
+          {t:'الملف ٣٧ اختفى من قاعدة البيانات — أحدهم أراد إخفاء الحقيقة',c:true,fb:'✓ صحيح — محو الملف ليس فعل شخص بريء. يدل على أن جهةً ما كانت تتابعه وتسعى لإخفاء عمله.'},
+          {t:'المحطة كانت معزولة — اختار مكاناً لا يصله أحد',c:false,fb:'💡 هذا يدل على حسن التخطيط، لكنه دليل على الأسلوب لا على صحة القرار. ابحث عن دليل على الخطر نفسه.'},
+          {t:'الجدار كان متصدعاً — بيئة صعبة اختارها',c:false,fb:'💡 حالة المكان لا علاقة لها بصواب قراره. ركّز على الأدلة المتعلقة بالخطر أو النية.'},
+        ]
+      },
+      {
+        lbl:'الحجة الثانية — كيف يدل إخفاء الوثائق في مكان آمن على أن هدفه كان الكشف لا الهروب؟',
+        chips:[
+          {t:'ترك الوثائق في مكان يمكن لناصر العثور عليه — أراد أن تُكتشف',c:true,fb:'✓ تحليل عميق — لو أراد إخفاء الحقيقة لأتلف الوثائق. إخفاؤها في مكان قابل للاكتشاف يعني أنه فتح الطريق للكشف.'},
+          {t:'سأل في رسالته عن الكشف — يريد من الآخرين أن يقرروا',c:true,fb:'✓ دقيق — السؤال الختامي "هل ستكشفونها؟" يُثبت أنه لم يُغلق الباب بل نقل القرار لمن سيأتي بعده.'},
+          {t:'اختار محطة قطارات مهجورة — مكان لا يُراقَب',c:false,fb:'💡 هذا يفسّر لماذا اختار هذا المكان، لكنه لا يُثبت أن هدفه كان الكشف. ابحث عن دليل على النية.'},
+          {t:'الحقيبة كانت معدنية — تحمي الوثائق من التلف',c:false,fb:'💡 صحيح لكنه تفصيل مادي. الحجة تحتاج ربطاً بالنية والهدف لا بنوع الحقيبة.'},
+        ]
+      },
+      {
+        lbl:'الحجة الثالثة — لماذا نفيه للاختطاف دليل على شجاعة لا ضعف؟',
+        chips:[
+          {t:'قال "لم يُختطف" ليُثبت أن الاختفاء كان فعل قوة لا ضحية',c:true,fb:'✓ ممتاز — النفي الصريح للاختطاف يحوّله من ضحية إلى فاعل واعٍ. هو من اختار، لم يُجبَر.'},
+          {t:'ترك رسالة بخطه — لم يخفِ هويته ولم يتنكر',c:true,fb:'✓ قوي — من يخاف لا يترك أثراً يدل عليه. ترك الرسالة بخطه يُثبت الجرأة لا الجبن.'},
+          {t:'اختفى بإرادته — لم ينتظر أحداً ليساعده',c:false,fb:'💡 هذا يصف الفعل لكن لا يُثبت الشجاعة. الحجة تحتاج تفسيراً لماذا هذا الفعل بالذات يعني القوة.'},
+          {t:'المكان كان بعيداً — تحمَّل الصعوبة',c:false,fb:'💡 تحمُّل الصعوبة وحده ليس حجةً على صواب القرار. الشجاعة تتضح من النية والأثر.'},
+        ]
+      }
+    ]
+  },
+  B: {
+    color:'var(--red)', headerBg:'#991b1b', label:'لا — كان عليه المواجهة',
+    steps:[
+      {
+        lbl:'الحجة الأولى — ما الضرر الذي سببه اختفاء أمين لمن حوله؟',
+        chips:[
+          {t:'تركَ الجميعَ في حالة ارتياب وقلق دون تفسير واضح',c:true,fb:'✓ دقيق — الرسالة المقتضبة التي أثارت ارتياب المدير دليل على أن اختفاءه خلَّف قلقاً حقيقياً دون إجابة.'},
+          {t:'الحقيقة بقيت طيَّ الكتمان لوقت طويل — تأخرت دون مبرر',c:true,fb:'✓ صحيح — لو واجه الأمر علناً لوصلت الحقيقة أسرع. الاختفاء أطال مسار الكشف بدلاً من تسريعه.'},
+          {t:'المكان كان متصدعاً — عرَّض الوثائق للخطر',c:false,fb:'💡 هذا نقد للأسلوب لا للقرار نفسه. الحجة يجب أن تتعلق بالضرر على الناس أو على الحقيقة.'},
+          {t:'لم يخبر ناصر مباشرةً — جعل التحقيق أصعب',c:false,fb:'💡 قريبة لكن ناصر لم يكن في الصورة أصلاً وقت الاختفاء. اختر حجة أكثر دقة من النص.'},
+        ]
+      },
+      {
+        lbl:'الحجة الثانية — كيف ترد على قول أمين إنه "اختار" الاختفاء؟ هل الاختيار وحده يُبرر القرار؟',
+        chips:[
+          {t:'الاختيار الحر لا يعني الاختيار الصحيح — الأثر على الآخرين يهم',c:true,fb:'✓ حجة فلسفية قوية — أمين يملك حرية القرار، لكن قراره أثَّر على المدير والعاملين وناصر. الحرية لا تُلغي المسؤولية.'},
+          {t:'كان يملك الوثائق — كان بإمكانه الكشف مباشرةً دون اختفاء',c:true,fb:'✓ عملي ومنطقي — وجود الوثائق في يده يعني أن الكشف كان ممكناً دون اللجوء للاختفاء. الاختفاء لم يكن الخيار الوحيد.'},
+          {t:'الاختفاء يعني التخلي عن المسؤولية',c:false,fb:'💡 هذا استنتاج قوي لكنه يحتاج ربطاً بدليل من النص. ما الذي تخلَّى عنه تحديداً وفقاً للنص؟'},
+          {t:'من اختار بإرادته يجب أن يتحمل العواقب',c:false,fb:'💡 هذه حجة على التبعات لا على صواب القرار. المناظرة تسأل عن الصواب لا عن المسؤولية اللاحقة.'},
+        ]
+      },
+      {
+        lbl:'الحجة الثالثة — ما البديل الأفضل من وجهة نظرك؟ ادعَمه بما يقترحه النص.',
+        chips:[
+          {t:'كان يمكنه إرسال الوثائق مباشرةً لجهة موثوقة — الطريق أقصر',c:true,fb:'✓ بديل منطقي — النص يُثبت أن الوثائق كانت موجودة ومنظَّمة. الإرسال المباشر كان ممكناً دون اختفاء طويل.'},
+          {t:'الرسالة الأخيرة وحدها كانت كافية لو أُرسلت للصحافة',c:true,fb:'✓ بديل إبداعي مدعوم — أمين أثبت أنه يعرف كيف يتواصل (الرسالة للمدير). لو وجَّه الرسالة لمكان أوسع لكانت الحقيقة وصلت أسرع.'},
+          {t:'كان عليه أن يثق بناصر من البداية',c:false,fb:'💡 ناصر جاء بعد الاختفاء — لم يكن في الصورة وقت القرار. البديل يجب أن يكون متاحاً في لحظة القرار.'},
+          {t:'كان عليه أن يبقى في عمله ويتجاهل الخطر',c:false,fb:'💡 تجاهل الخطر ليس بديلاً — هو استسلام. الحجة تحتاج خياراً أفضل من الاختفاء لا أسوأ منه.'},
+        ]
+      }
+    ]
+  }
+};
+
+let chosenPos=null, stepsDone=0, correctInStep=[false,false,false];
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function launchConfetti(){const colors=['#FFE164','#64D9AD','#FF9B42','#A78BFA'];for(let i=0;i<70;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*0.8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}}
+
+function pickPos(pos){
+  chosenPos=pos;
+  document.getElementById('posA').className='pos-btn pos-a'+(pos==='A'?' selected-a':'');
+  document.getElementById('posB').className='pos-btn pos-b'+(pos==='B'?' selected-b':'');
+  const data=POSITIONS[pos];
+  document.getElementById('evHeader').style.background=data.headerBg;
+  document.getElementById('evTitle').textContent=data.label;
+  stepsDone=0; correctInStep=[false,false,false];
+  renderStep(0);
+  document.getElementById('evSection').classList.add('show');
+  document.getElementById('evSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderStep(idx){
+  const data=POSITIONS[chosenPos];
+  let html='';
+  for(let i=0;i<idx;i++){html+=`<div style="background:var(--mint-lt);border:1.5px solid var(--mint-dk);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--mint-dk);">✓ حجة ${['الأولى','الثانية','الثالثة'][i]} — مكتملة</div>`;}
+  const step=data.steps[idx];
+  html+=`<div class="ev-step"><div class="ev-step-lbl">الحجة ${['الأولى','الثانية','الثالثة'][idx]} — ${step.lbl}</div><div class="chips" id="chips-${idx}">${step.chips.map((c,ci)=>`<div class="chip" data-i="${ci}" data-s="${idx}">${c.t}</div>`).join('')}</div><div class="ev-fb" id="fb-${idx}"></div></div>`;
+  document.getElementById('evBody').innerHTML=html;
+  document.getElementById('evCounter').textContent=`${stepsDone} / ٣ حجج`;
+  document.querySelectorAll(`#chips-${idx} .chip`).forEach(chip=>{chip.addEventListener('click',()=>handleChip(parseInt(chip.dataset.s),parseInt(chip.dataset.i)));});
+}
+
+function handleChip(si,ci){
+  if(correctInStep[si])return;
+  const step=POSITIONS[chosenPos].steps[si];
+  const chip=step.chips[ci];
+  const chipEls=document.querySelectorAll(`#chips-${si} .chip`);
+  const fb=document.getElementById(`fb-${si}`);
+  chipEls[ci].classList.add(chip.c?'correct-chip':'wrong-chip');
+  fb.className=`ev-fb show ${chip.c?'correct':'hint'}`;
+  fb.textContent=chip.fb;
+  if(chip.c){
+    correctInStep[si]=true;
+    chipEls.forEach(c=>{c.style.pointerEvents='none';});
+    stepsDone++;
+    document.getElementById('evCounter').textContent=`${stepsDone} / ٣ حجج`;
+    showToast('✓ حجة قوية!');
+    setTimeout(()=>{if(stepsDone<3)renderStep(stepsDone);else showComplete();},1200);
+  } else {
+    showToast('💡 هذا الدليل لا يخدم موقفك — جرِّب آخر');
+    setTimeout(()=>{chipEls[ci].classList.remove('wrong-chip');fb.className='ev-fb';},2000);
+  }
+}
+
+function showComplete(){
+  const summaries={
+    A:'حجتك: قرار أمين كان صحيحاً لأنه خطَّط له مسبقاً، وترك الوثائق قابلة للاكتشاف، ونفيه للاختطاف يُثبت أنه فاعل واعٍ لا ضحية.',
+    B:'حجتك: كان عليه المواجهة لأن اختفاءه خلَّف قلقاً حقيقياً، وأطال مسار الكشف، وكان بإمكانه إيصال الوثائق مباشرةً.'
+  };
+  document.getElementById('summaryCard').classList.add('show');
+  document.getElementById('summaryText').textContent=summaries[chosenPos];
+  document.getElementById('secretPanel').style.display='block';
+  document.getElementById('secretPanel').scrollIntoView({behavior:'smooth',block:'center'});
+  launchConfetti();
+  showToast('🎉 الكلمة السرية: مُتَصَدِّع');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نشاط ٢ — اكتب الفصل الرابع</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F9F5F0;--cream-dk:#EDE6DB;--mint:#64D9AD;--mint-dk:#3BB58A;--mint-lt:#C8F5E5;--yellow:#FFE164;--yw-dk:#C8A800;--ywlt:#FFFACD;--black:#1A1A1A;--gray:#8C8579;--gray-lt:#C5BFB8;--orange:#FF9B42;--blue:#4A9EE0;--red:#FF5A5A;--green:#22C55E;--purple:#A78BFA;--purplelt:#EDE9FE;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Naskh Arabic',serif;background:var(--cream);color:var(--black);min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(180,165,150,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(180,165,150,.15) 1px,transparent 1px);background-size:25px 25px;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.session-tag{background:var(--purple);color:white;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;border:2px solid var(--black);}
+
+/* Scenario picker */
+.scenarios-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.scenario-card{border-radius:12px;padding:14px 16px;border:3px solid transparent;cursor:pointer;transition:all 0.2s;}
+.scenario-card:hover{transform:translateY(-2px);}
+.scenario-card.selected{box-shadow:4px 4px 0 var(--black);}
+.scenario-icon{font-size:24px;margin-bottom:6px;}
+.scenario-title{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;margin-bottom:3px;}
+.scenario-desc{font-size:12px;line-height:1.7;opacity:.8;}
+
+/* Writing area */
+.writing-section{display:none;}
+.writing-section.show{display:block;}
+.writing-header{border-radius:10px 10px 0 0;padding:12px 18px;}
+.writing-body{background:white;border:2px solid var(--black);border-top:none;border-radius:0 0 12px 12px;padding:16px 18px;margin-bottom:14px;}
+
+/* constraints */
+.constraints{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.constraint{border-radius:20px;padding:4px 12px;font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;}
+
+/* vocab checklist */
+.vocab-check{background:var(--cream);border-radius:10px;padding:10px 14px;margin-bottom:12px;border:1.5px solid var(--cream-dk);}
+.vocab-check-lbl{font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray);margin-bottom:7px;}
+.vocab-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.vocab-chip{border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;border:2px solid var(--gray-lt);background:var(--cream-dk);color:var(--gray-lt);transition:all 0.3s;}
+.vocab-chip.used{border-color:var(--mint-dk);background:var(--mint-lt);color:var(--mint-dk);}
+
+/* sentence rows */
+.sentence-row{display:flex;gap:8px;margin-bottom:10px;align-items:flex-start;}
+.sent-num{background:var(--yellow);border-radius:4px;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--black);margin-top:8px;flex-shrink:0;}
+.sent-input{flex:1;background:var(--cream);border:2px solid var(--cream-dk);border-radius:8px;padding:10px 14px;font-family:'Noto Naskh Arabic',serif;font-size:15px;color:var(--black);resize:none;direction:rtl;outline:none;min-height:50px;transition:border-color 0.2s;}
+.sent-input:focus{border-color:var(--purple);}
+.sent-input.has-vocab{border-color:var(--mint-dk);background:var(--mint-lt);}
+
+/* review */
+.review-panel{display:none;background:var(--black);border-radius:12px;padding:14px 18px;margin-bottom:14px;}
+.review-panel.show{display:block;}
+.review-item{display:flex;gap:8px;margin-bottom:7px;align-items:flex-start;}
+.review-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.review-text{font-size:13px;color:white;line-height:1.8;}
+
+/* actions */
+.action-row{display:flex;gap:10px;margin-bottom:14px;}
+.action-btn{flex:1;border-radius:12px;padding:12px;font-family:'Noto Sans Arabic',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:2px solid var(--black);transition:all 0.15s;}
+.action-btn.primary{background:var(--black);color:var(--yellow);}
+.action-btn.secondary{background:white;color:var(--black);}
+
+/* secret */
+#secretPanel{display:none;background:var(--black);border:3px solid var(--yellow);border-radius:16px;padding:22px 26px;margin-bottom:20px;text-align:center;box-shadow:5px 5px 0 var(--yellow);}
+.secret-code{font-family:'Noto Sans Arabic',sans-serif;font-size:32px;font-weight:700;color:var(--yellow);letter-spacing:3px;margin-bottom:10px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:white;padding:10px 22px;border-radius:30px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;z-index:200;transition:transform 0.35s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;border-radius:2px;animation:confettiFall linear forwards;z-index:300;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="session-tag">نشاط ٢ · الفصل الرابع</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);">You Do Together · S3</div>
+  </div>
+
+  <!-- Context card -->
+  <div style="background:var(--black);border-radius:12px;padding:14px 18px;margin-bottom:18px;">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray-lt);margin-bottom:8px;"><span style="color:var(--yellow);">📖</span> حتى الآن في القصة...</div>
+    <div style="font-size:13px;color:white;line-height:1.9;">ناصر يمسك الرسالة. أمام الحقيقة الكاملة: مشروع طاقة سري قد يُغيّر العالم، وباحث اختار الاختفاء لحمايته. السؤال الأخير يرنُّ في ذهنه: <span style="color:var(--yellow);font-weight:700;">«هل ستكشفونها أم ستُبقونها طيَّ الكتمان؟»</span></div>
+  </div>
+
+  <!-- Instructions -->
+  <div style="background:var(--orange);border-radius:12px;padding:14px 18px;margin-bottom:20px;color:white;">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;">✍️ اكتب الفصل الرابع</div>
+    <div style="font-size:13px;line-height:1.9;opacity:.95;">اختر سيناريو واحداً وأكمل القصة في ٣ جمل · استخدم ٣ مفردات على الأقل من النص</div>
+  </div>
+
+  <!-- Scenario picker -->
+  <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;margin-bottom:12px;">اختر سيناريو الفصل الرابع:</div>
+  <div class="scenarios-grid">
+    <div class="scenario-card" style="background:#DBEAFE;border-color:var(--blue);" onclick="pickScenario(0)">
+      <div class="scenario-icon">📰</div>
+      <div class="scenario-title" style="color:#1e40af;">ناصر يكشف الحقيقة للعالم</div>
+      <div class="scenario-desc" style="color:#1e40af;">يختار نشر الوثائق — ما الذي يحدث بعدها؟</div>
+    </div>
+    <div class="scenario-card" style="background:#FFE4E4;border-color:var(--red);" onclick="pickScenario(1)">
+      <div class="scenario-icon">🔒</div>
+      <div class="scenario-title" style="color:#7f1d1d;">ناصر يُبقيها طيَّ الكتمان</div>
+      <div class="scenario-desc" style="color:#7f1d1d;">يختار السكوت — لماذا؟ وما ثمن هذا القرار؟</div>
+    </div>
+    <div class="scenario-card" style="background:var(--purplelt);border-color:var(--purple);" onclick="pickScenario(2)">
+      <div class="scenario-icon">🤝</div>
+      <div class="scenario-title" style="color:#5b21b6;">ناصر يجد أمين</div>
+      <div class="scenario-desc" style="color:#5b21b6;">يتتبع الشيفرة ويصل لأمين شخصياً — ما الذي يقوله؟</div>
+    </div>
+    <div class="scenario-card" style="background:#FFF0E0;border-color:var(--orange);" onclick="pickScenario(3)">
+      <div class="scenario-icon">❓</div>
+      <div class="scenario-title" style="color:#7c3500;">اكتشاف مفاجأة جديدة</div>
+      <div class="scenario-desc" style="color:#7c3500;">في الحقيبة ورقة إضافية لم يرها أحد بعد — ماذا فيها؟</div>
+    </div>
+  </div>
+
+  <!-- Writing section -->
+  <div class="writing-section" id="writingSection">
+    <div class="writing-header" id="writingHeader">
+      <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;color:white;" id="writingTitle">اكتب فصلك</div>
+    </div>
+    <div class="writing-body">
+      <div class="constraints" id="constraintsList"></div>
+      <div class="vocab-check">
+        <div class="vocab-check-lbl">استخدم على الأقل ٣ مفردات من قائمة S3 — ستضيء حين تكتبها</div>
+        <div class="vocab-chips" id="vocabChips">
+          <span class="vocab-chip" data-word="اندثر">اندَثَرَ</span>
+          <span class="vocab-chip" data-word="معزولة">مَعْزُولَة</span>
+          <span class="vocab-chip" data-word="مهجورة">مَهْجُورَة</span>
+          <span class="vocab-chip" data-word="متصدع">مُتَصَدِّع</span>
+          <span class="vocab-chip" data-word="تحول">تَحَوُّل</span>
+          <span class="vocab-chip" data-word="يختطف">يُخْتَطَف</span>
+          <span class="vocab-chip" data-word="الكتمان">الكِتْمَان</span>
+        </div>
+      </div>
+      <div id="sentencesArea"></div>
+      <div class="action-row">
+        <button class="action-btn primary" onclick="reviewWriting()">راجع كتابتي ✓</button>
+        <button class="action-btn secondary" onclick="clearWriting()">مسح 🗑</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-panel" id="reviewPanel"></div>
+
+  <div id="secretPanel">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray-lt);margin-bottom:12px;">✍️ كتبت فصلاً جديداً يُكمل القصة!</div>
+    <div class="secret-code">طَيَّ الكِتْمَان</div>
+    <div style="font-size:13px;color:var(--gray-lt);font-family:'Noto Sans Arabic',sans-serif;margin-bottom:8px;">هذه هي كلمتك السرية لهذا النشاط</div>
+    <div style="font-size:12px;color:var(--mint);font-family:'Noto Sans Arabic',sans-serif;background:rgba(100,217,173,0.1);border-radius:8px;padding:6px 14px;display:inline-block;">📢 أعطِ الكلمة السرية للمعلم حين يطلبها</div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SCENARIOS=[
+  {icon:'📰',color:'#1e40af',bg:'#DBEAFE',headerBg:'#1e40af',title:'ناصر يكشف الحقيقة',
+   constraints:['ناصر يتخذ قراراً واضحاً بالكشف','اذكر تداعية واحدة على الأقل','استخدم كلمة "تحول" أو "الكتمان"'],
+   prompts:['ج١: ما القرار الذي اتخذه ناصر بعد قراءة الرسالة؟','ج٢: كيف نشر الحقيقة ولمن؟','ج٣: ما الذي تغيَّر في العالم أو في حياته بعد ذلك؟']},
+  {icon:'🔒',color:'#7f1d1d',bg:'#FFE4E4',headerBg:'#7f1d1d',title:'ناصر يُبقيها طيَّ الكتمان',
+   constraints:['اذكر السبب الذي دفعه للسكوت','ثمن هذا القرار واضح في النص','استخدم كلمة "معزولة" أو "اندثر"'],
+   prompts:['ج١: لماذا قرر ناصر إغلاق القضية؟','ج٢: ماذا فعل بالوثائق والحقيبة؟','ج٣: كيف شعر بعد ذلك؟ هل كان مرتاحاً؟']},
+  {icon:'🤝',color:'#5b21b6',bg:'var(--purplelt)',headerBg:'#5b21b6',title:'ناصر يجد أمين',
+   constraints:['الشيفرة من S2 هي التي قادته','أمين موجود ومختبئ في مكان معزول','استخدم كلمة "مهجورة" أو "اندثر"'],
+   prompts:['ج١: كيف وصل ناصر لأمين باستخدام الشيفرة؟','ج٢: ما أول شيء قاله أمين حين رآه؟','ج٣: ماذا قررا معاً بعد ذلك؟']},
+  {icon:'❓',color:'#7c3500',bg:'#FFF0E0',headerBg:'var(--orange)',title:'المفاجأة الأخيرة',
+   constraints:['الورقة الجديدة تغيّر كل شيء','تتصل بأحد الأحداث السابقة في S1 أو S2','استخدم كلمة "تحول" أو "متصدع"'],
+   prompts:['ج١: ما الورقة التي وجدها ناصر في الحقيبة؟','ج٢: كيف غيَّرت فهمه لكل ما حدث؟','ج٣: ماذا قرر أن يفعل بهذه المعلومة الجديدة؟']},
+];
+
+const VOCAB_ROOTS=['اندثر','معزولة','مهجورة','متصدع','تحول','يختطف','الكتمان'];
+let chosenScenario=null;
+
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function launchConfetti(){const colors=['#FFE164','#64D9AD','#FF9B42','#A78BFA'];for(let i=0;i<70;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*0.8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}}
+
+function pickScenario(idx){
+  chosenScenario=idx;
+  const s=SCENARIOS[idx];
+  document.querySelectorAll('.scenario-card').forEach((c,i)=>{c.style.boxShadow=i===idx?`4px 4px 0 var(--black)`:'none';c.style.transform=i===idx?'translateY(-3px)':'';});
+  document.getElementById('writingHeader').style.background=s.headerBg;
+  document.getElementById('writingTitle').textContent=s.icon+' '+s.title;
+  document.getElementById('constraintsList').innerHTML=s.constraints.map(c=>`<span class="constraint" style="background:${s.bg};color:${s.color};border:1.5px solid ${s.color};">✓ ${c}</span>`).join('');
+  const nums=['١','٢','٣'];
+  document.getElementById('sentencesArea').innerHTML=s.prompts.map((prompt,i)=>`<div class="sentence-row"><div class="sent-num">${nums[i]}</div><textarea class="sent-input" id="sent-${i}" placeholder="${prompt}" rows="2" oninput="checkVocab(this)"></textarea></div>`).join('');
+  document.getElementById('writingSection').classList.add('show');
+  document.getElementById('writingSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function checkVocab(ta){
+  const all=['sent-0','sent-1','sent-2'].map(id=>(document.getElementById(id)?.value||'').replace(/[ًٌٍَُِّْ]/g,'')).join(' ');
+  let count=0;
+  document.querySelectorAll('.vocab-chip').forEach(chip=>{const found=all.includes(chip.dataset.word.replace(/[ًٌٍَُِّْ]/g,''));chip.classList.toggle('used',found);if(found)count++;});
+  const myText=(ta.value||'').replace(/[ًٌٍَُِّْ]/g,'');
+  ta.classList.toggle('has-vocab',VOCAB_ROOTS.some(w=>myText.includes(w.replace(/[ًٌٍَُِّْ]/g,''))));
+}
+
+function reviewWriting(){
+  const s0=document.getElementById('sent-0')?.value?.trim()||'';
+  const s1=document.getElementById('sent-1')?.value?.trim()||'';
+  const s2=document.getElementById('sent-2')?.value?.trim()||'';
+  const allText=(s0+' '+s1+' '+s2).replace(/[ًٌٍَُِّْ]/g,'');
+  const usedVocab=VOCAB_ROOTS.filter(w=>allText.includes(w.replace(/[ًٌٍَُِّْ]/g,'')));
+  const filled=[s0,s1,s2].filter(s=>s.length>5).length;
+  const ar=['٠','١','٢','٣'];
+  const feedback=[];
+  if(filled<3)feedback.push({i:'⚠️',t:`أكملت ${ar[filled]} من ٣ جمل — أكمل الباقي`});
+  else feedback.push({i:'✅',t:'الجمل الثلاث مكتملة!'});
+  if(usedVocab.length>=3)feedback.push({i:'✅',t:`استخدمت ${ar[usedVocab.length]} مفردات: ${usedVocab.join(' · ')}`});
+  else feedback.push({i:'💡',t:`استخدمت ${ar[usedVocab.length]} من ٣ مفردات مطلوبة — أضف المزيد`});
+  const s=SCENARIOS[chosenScenario];
+  s.constraints.forEach(c=>feedback.push({i:'📋',t:`تحقَّق: ${c}`}));
+  const panel=document.getElementById('reviewPanel');
+  panel.innerHTML=`<div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;color:var(--yellow);margin-bottom:10px;">مراجعة كتابتك</div>`+feedback.map(f=>`<div class="review-item"><div class="review-icon">${f.i}</div><div class="review-text">${f.t}</div></div>`).join('');
+  panel.classList.add('show');
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  if(filled===3&&usedVocab.length>=3){
+    document.getElementById('secretPanel').style.display='block';
+    setTimeout(()=>document.getElementById('secretPanel').scrollIntoView({behavior:'smooth',block:'center'}),600);
+    launchConfetti();
+    showToast('🎉 الكلمة السرية: طَيَّ الكِتْمَان');
+  } else {showToast('راجع الملاحظات وأكمل الكتابة');}
+}
+
+function clearWriting(){
+  ['sent-0','sent-1','sent-2'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.classList.remove('has-vocab');}});
+  document.querySelectorAll('.vocab-chip').forEach(c=>c.classList.remove('used'));
+  document.getElementById('reviewPanel').classList.remove('show');
+  document.getElementById('secretPanel').style.display='none';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نشاط ٢ — المحقق</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F9F5F0;--cream-dk:#EDE6DB;--mint:#64D9AD;--mint-dk:#3BB58A;--mint-lt:#C8F5E5;--yellow:#FFE164;--yw-dk:#C8A800;--black:#1A1A1A;--gray:#8C8579;--gray-lt:#C5BFB8;--orange:#FF9B42;--blue:#4A9EE0;--red:#FF5A5A;--green:#22C55E;--purple:#A78BFA;--white:#FFFFFF;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Naskh Arabic',serif;background:var(--cream);color:var(--black);min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(180,165,150,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(180,165,150,.15) 1px,transparent 1px);background-size:25px 25px;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.session-tag{background:var(--purple);color:white;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;border:2px solid var(--black);}
+
+.text-card{background:var(--black);border-radius:12px;padding:16px 20px;margin-bottom:20px;}
+.text-lbl{font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray-lt);margin-bottom:10px;}
+.text-lbl span{color:var(--yellow);}
+.t-row{display:flex;gap:8px;margin-bottom:6px;}
+.t-num{background:var(--yellow);border-radius:3px;width:18px;height:18px;min-width:18px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:10px;font-weight:700;color:var(--black);margin-top:2px;flex-shrink:0;}
+.t-body{font-size:13px;color:white;line-height:1.9;}
+
+.instructions{background:var(--orange);border-radius:12px;padding:14px 18px;margin-bottom:24px;color:white;}
+.instr-title{font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;}
+.instr-body{font-size:13px;line-height:1.9;opacity:.95;}
+
+/* progress */
+.progress-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);margin-bottom:8px;text-align:center;}
+.progress-wrap{background:var(--cream-dk);border-radius:8px;height:10px;margin-bottom:20px;border:1.5px solid var(--gray-lt);}
+.progress-bar{background:var(--purple);height:10px;border-radius:8px;width:0%;transition:width 0.5s;}
+
+/* statement card */
+.stmt-card{background:white;border:2px solid var(--cream-dk);border-radius:14px;padding:16px 18px;margin-bottom:12px;transition:border-color 0.3s;}
+.stmt-card.correct-c{border-color:var(--green);}
+.stmt-card.wrong-c{border-color:var(--red);}
+.stmt-num{font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray);margin-bottom:8px;}
+.stmt-text{font-size:16px;line-height:1.9;margin-bottom:14px;}
+.btn-row{display:flex;gap:8px;}
+.verdict-btn{flex:1;border-radius:10px;padding:10px 8px;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:2px solid var(--cream-dk);background:var(--cream);color:var(--black);transition:all 0.15s;}
+.verdict-btn:hover:not(:disabled){border-color:var(--purple);background:#F5F3FF;}
+.verdict-btn.selected-correct{background:var(--mint-lt);border-color:var(--mint-dk);color:var(--mint-dk);}
+.verdict-btn.selected-wrong{background:#FFE4E4;border-color:var(--red);color:var(--red);animation:shake 0.4s;}
+.verdict-btn.reveal{background:var(--mint-lt);border-color:var(--mint-dk);color:var(--mint-dk);}
+.verdict-btn:disabled{cursor:default;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.stmt-feedback{display:none;margin-top:10px;padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.8;}
+.stmt-feedback.show{display:block;}
+.stmt-feedback.correct{background:var(--mint-lt);border:1.5px solid var(--mint-dk);color:var(--mint-dk);}
+.stmt-feedback.hint{background:#FFFBEB;border:1.5px solid var(--yw-dk);color:#7c5e00;}
+
+/* secret */
+#secretPanel{display:none;background:var(--black);border:3px solid var(--yellow);border-radius:16px;padding:22px 26px;margin-bottom:20px;text-align:center;box-shadow:5px 5px 0 var(--yellow);}
+.secret-code{font-family:'Noto Sans Arabic',sans-serif;font-size:36px;font-weight:700;color:var(--yellow);letter-spacing:4px;margin-bottom:10px;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:white;padding:10px 22px;border-radius:30px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;z-index:200;transition:transform 0.35s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;border-radius:2px;animation:confettiFall linear forwards;z-index:300;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="session-tag">نشاط ٢ · المحقق</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);">You Do Together · S1</div>
+  </div>
+
+  <div class="text-card">
+    <div class="text-lbl"><span>📖</span> النص — ارجع إليه في كل سؤال</div>
+    <div class="t-row"><div class="t-num">١</div><div class="t-body">في مساءٍ عاصفٍ كانت أضواءُ مركزِ الأبحاثِ تَتَلَألَأ خلفَ الواجهةِ الزجاجية، بينما كان الباحثُ أمينٌ يُوَاصِل عملَه على مشروعٍ تكتنفُه السِّرِّيَّة.</div></div>
+    <div class="t-row"><div class="t-num">٢</div><div class="t-body">وقبلَ منتصفِ الليلِ بساعاتٍ معدودة، أرسلَ أمينٌ رسالةً مُقْتَضَبَة: «إذا حدثَ لي شيءٌ غير متوقع، فابحثوا في الملفِّ رقم ٣٧».</div></div>
+    <div class="t-row"><div class="t-num">٣</div><div class="t-body">أثارتِ الرسالةُ ارْتِيَابَ المدير، غيرَ أنَّه ظنَّها نتيجةَ الإرهاق.</div></div>
+    <div class="t-row"><div class="t-num">٤</div><div class="t-body">وفي صباحِ اليومِ التالي، وجدَ العاملونَ مكتبَ أمينٍ خاليًا وحاسوبَه أُغلقَ بطريقةٍ مُتَعَمِّدَة بعدَ منتصفِ الليل.</div></div>
+    <div class="t-row"><div class="t-num">٥</div><div class="t-body">لكنَّ الأكثرَ غرابةً كان اختفاءُ الملفِّ رقم ٣٧ من قَاعِدَةِ البَيَانَات، وكأنَّه لم يكن موجودًا أصلًا.</div></div>
+  </div>
+
+  <div class="instructions">
+    <div class="instr-title">🔎 مهمة المحقق</div>
+    <div class="instr-body">لكل عبارة أدناه: حدد هل هي <strong>صحيحة</strong> (مذكورة في النص) أو <strong>خاطئة</strong> (تناقض النص) أو <strong>النص لا يذكر</strong> (لا دليل في أي اتجاه). إجابات متعددة مسموحة حتى تصل للصواب.</div>
+  </div>
+
+  <div class="progress-label" id="progressLabel">٠ من ٦ عبارات</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div id="statementsArea"></div>
+
+  <div id="secretPanel">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray-lt);margin-bottom:12px;">🔍 محقق ممتاز! أجبت على جميع العبارات</div>
+    <div class="secret-code">مُتَعَمِّدَة</div>
+    <div style="font-size:13px;color:var(--gray-lt);font-family:'Noto Sans Arabic',sans-serif;margin-bottom:8px;">هذه هي كلمتك السرية لهذا النشاط</div>
+    <div style="font-size:12px;color:var(--mint);font-family:'Noto Sans Arabic',sans-serif;background:rgba(100,217,173,0.1);border-radius:8px;padding:6px 14px;display:inline-block;">📢 أعطِ الكلمة السرية للمعلم حين يطلبها</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// verdicts: 'correct' = صحيح, 'wrong' = خاطئ, 'unknown' = النص لا يذكر
+const STATEMENTS = [
+  {
+    id:0,
+    text:"كان أمين يعمل على مشروع سري في مساءٍ عاصف.",
+    verdict:'correct',
+    feedback:'✓ مذكور في الجملة الأولى — "مشروعٍ تكتنفُه السِّرِّيَّة" في "مساءٍ عاصف".',
+    hint:'💡 عُد للجملة الأولى — ما وصف العمل وما وصف الطقس؟'
+  },
+  {
+    id:1,
+    text:"أرسل أمين الرسالة إلى زميله في المختبر.",
+    verdict:'wrong',
+    feedback:'✓ خاطئ — النص يقول أرسلها إلى "مديرِ المركز" لا إلى زميل.',
+    hint:'💡 من هو المُرسَل إليه في الجملة الثانية بالضبط؟'
+  },
+  {
+    id:2,
+    text:"ظنَّ المدير أن الرسالة نتيجة إرهاق الباحث.",
+    verdict:'correct',
+    feedback:'✓ مذكور بوضوح في الجملة الثالثة — "ظنَّها نتيجةَ الإرهاقِ".',
+    hint:'💡 ماذا قرر المدير بعد أن شعر بالارتياب؟'
+  },
+  {
+    id:3,
+    text:"أُغلق حاسوب أمين قبل منتصف الليل.",
+    verdict:'wrong',
+    feedback:'✓ خاطئ — النص يقول "بعدَ منتصفِ الليل" لا قبله.',
+    hint:'💡 انتبه لحرف الجر — هل هو "قبل" أم "بعد" منتصف الليل؟'
+  },
+  {
+    id:4,
+    text:"عثر العاملون على رسالة في مكتب أمين صباح اليوم التالي.",
+    verdict:'unknown',
+    feedback:'✓ النص لا يذكر — النص يقول المكتب كان "خاليًا تمامًا"، لكنه لا يذكر وجود رسالة أو عدمه.',
+    hint:'💡 ماذا يذكر النص عن محتويات المكتب؟ هل يذكر وجود رسالة؟'
+  },
+  {
+    id:5,
+    text:"الملف رقم ٣٧ اختفى من قاعدة البيانات كأنه لم يكن موجودًا.",
+    verdict:'correct',
+    feedback:'✓ مذكور في الجملة الخامسة بنفس المعنى — "وكأنَّه لم يكن موجودًا أصلًا".',
+    hint:'💡 ما الأمر الأكثر غرابة الذي ذكرته الجملة الأخيرة؟'
+  },
+];
+
+const arabicNums=['٠','١','٢','٣','٤','٥','٦'];
+const LABELS = {correct:'✓ صحيح', wrong:'✗ خاطئ', unknown:'؟ النص لا يذكر'};
+const answered = {};
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function launchConfetti(){const colors=['#FFE164','#64D9AD','#FF9B42','#A78BFA'];for(let i=0;i<70;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*0.8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}}
+
+function updateProgress(){
+  const count=Object.keys(answered).length;
+  document.getElementById('progressBar').style.width=(count/STATEMENTS.length*100)+'%';
+  document.getElementById('progressLabel').textContent=arabicNums[count]+' من '+arabicNums[STATEMENTS.length]+' عبارات';
+  if(count===STATEMENTS.length){
+    document.getElementById('secretPanel').style.display='block';
+    document.getElementById('secretPanel').scrollIntoView({behavior:'smooth',block:'center'});
+    launchConfetti();
+    showToast('🎉 الكلمة السرية: مُتَعَمِّدَة');
+  }
+}
+
+function handleVerdict(stmtIdx, chosen) {
+  if (answered[stmtIdx]) return;
+  const stmt = STATEMENTS[stmtIdx];
+  const isCorrect = chosen === stmt.verdict;
+  const card = document.getElementById('stmt-card-'+stmtIdx);
+  const fb = document.getElementById('fb-'+stmtIdx);
+  const btns = card.querySelectorAll('.verdict-btn');
+  btns.forEach(btn => {
+    if (btn.dataset.verdict === stmt.verdict) btn.classList.add('reveal');
+    if (btn.dataset.verdict === chosen && !isCorrect) btn.classList.add('selected-wrong');
+    if (btn.dataset.verdict === chosen && isCorrect) btn.classList.add('selected-correct');
+  });
+  if (isCorrect) {
+    answered[stmtIdx] = true;
+    btns.forEach(btn => btn.disabled = true);
+    card.classList.add('correct-c');
+    fb.className = 'stmt-feedback correct show';
+    fb.textContent = stmt.feedback;
+    showToast('✓ إجابة صحيحة!');
+    updateProgress();
+  } else {
+    card.classList.add('wrong-c');
+    fb.className = 'stmt-feedback hint show';
+    fb.textContent = stmt.hint;
+    showToast('💡 راجع النص وحاول مجدداً');
+    setTimeout(()=>{
+      card.classList.remove('wrong-c');
+      btns.forEach(btn=>{btn.classList.remove('selected-wrong','reveal');btn.disabled=false;});
+      fb.className='stmt-feedback';
+    },2200);
+  }
+}
+
+function renderStatements(){
+  const area=document.getElementById('statementsArea');
+  STATEMENTS.forEach((stmt,idx)=>{
+    const card=document.createElement('div');
+    card.className='stmt-card';
+    card.id='stmt-card-'+idx;
+    card.innerHTML=`
+      <div class="stmt-num">عبارة ${arabicNums[idx+1]} من ${arabicNums[STATEMENTS.length]}</div>
+      <div class="stmt-text">${stmt.text}</div>
+      <div class="btn-row">
+        <button class="verdict-btn" data-verdict="correct" data-idx="${idx}">✓ صحيح</button>
+        <button class="verdict-btn" data-verdict="wrong" data-idx="${idx}">✗ خاطئ</button>
+        <button class="verdict-btn" data-verdict="unknown" data-idx="${idx}">؟ النص لا يذكر</button>
+      </div>
+      <div class="stmt-feedback" id="fb-${idx}"></div>
+    `;
+    area.appendChild(card);
+  });
+  area.querySelectorAll('.verdict-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>handleVerdict(parseInt(btn.dataset.idx),btn.dataset.verdict));
+  });
+}
+
+document.addEventListener('DOMContentLoaded', renderStatements);
+</script>
+</body>
+</html>

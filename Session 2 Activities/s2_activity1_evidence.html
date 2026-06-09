@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نشاط ١ — تصنيف الأدلة</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F9F5F0;--cream-dk:#EDE6DB;--mint:#64D9AD;--mint-dk:#3BB58A;--mint-lt:#C8F5E5;--yellow:#FFE164;--yw-dk:#C8A800;--black:#1A1A1A;--gray:#8C8579;--gray-lt:#C5BFB8;--orange:#FF9B42;--orangelt:#FFF0E0;--blue:#4A9EE0;--bluelt:#DBEAFE;--red:#FF5A5A;--green:#22C55E;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Naskh Arabic',serif;background:var(--cream);color:var(--black);min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(180,165,150,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(180,165,150,.15) 1px,transparent 1px);background-size:25px 25px;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.session-tag{background:var(--orange);color:white;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;border:2px solid var(--black);}
+.text-card{background:var(--black);border-radius:12px;padding:16px 20px;margin-bottom:20px;}
+.text-lbl{font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray-lt);margin-bottom:10px;}
+.text-lbl span{color:var(--yellow);}
+.t-row{display:flex;gap:8px;margin-bottom:6px;}
+.t-num{background:var(--yellow);border-radius:3px;width:18px;height:18px;min-width:18px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:10px;font-weight:700;color:var(--black);margin-top:2px;flex-shrink:0;}
+.t-body{font-size:13px;color:white;line-height:1.9;}
+.instructions{background:var(--blue);border-radius:12px;padding:14px 18px;margin-bottom:20px;color:white;}
+.instr-title{font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;}
+.instr-body{font-size:13px;line-height:1.9;opacity:.95;}
+
+/* columns */
+.columns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;}
+.col-header{border-radius:10px 10px 0 0;padding:10px 14px;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;text-align:center;}
+.drop-zone{border-radius:0 0 10px 10px;padding:10px;min-height:160px;transition:all 0.2s;display:flex;flex-direction:column;gap:8px;}
+.drop-zone.drag-over{opacity:.8;transform:scale(1.01);}
+
+/* evidence cards */
+.evidence-pool{background:white;border-radius:12px;border:2px dashed var(--gray-lt);padding:12px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:8px;min-height:60px;}
+.pool-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;color:var(--gray);margin-bottom:10px;width:100%;}
+.ev-card{background:white;border:2.5px solid var(--black);border-radius:8px;padding:8px 12px;font-size:13px;cursor:grab;user-select:none;transition:all 0.15s;box-shadow:2px 2px 0 var(--black);display:flex;align-items:center;gap:6px;max-width:220px;}
+.ev-card:active{cursor:grabbing;}
+.ev-card.dragging{opacity:.4;}
+.ev-icon{font-size:14px;flex-shrink:0;}
+.ev-text{flex:1;line-height:1.6;}
+
+/* score + actions */
+.score-bar{background:white;border-radius:10px;padding:12px 16px;margin-bottom:14px;border:2px solid var(--cream-dk);display:flex;align-items:center;justify-content:space-between;}
+.action-row{display:flex;gap:10px;margin-bottom:16px;}
+.action-btn{flex:1;border-radius:12px;padding:13px;font-family:'Noto Sans Arabic',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:2px solid var(--black);transition:all 0.15s;}
+.action-btn.primary{background:var(--black);color:var(--yellow);}
+.action-btn.secondary{background:white;color:var(--black);}
+
+/* secret */
+#secretPanel{display:none;background:var(--black);border:3px solid var(--yellow);border-radius:16px;padding:22px 26px;margin-bottom:20px;text-align:center;box-shadow:5px 5px 0 var(--yellow);}
+.secret-code{font-family:'Noto Sans Arabic',sans-serif;font-size:34px;font-weight:700;color:var(--yellow);letter-spacing:4px;margin-bottom:10px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:white;padding:10px 22px;border-radius:30px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;z-index:200;transition:transform 0.35s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;border-radius:2px;animation:confettiFall linear forwards;z-index:300;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="session-tag">نشاط ١ · تصنيف الأدلة</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);">You Do Together · S2</div>
+  </div>
+
+  <div class="text-card">
+    <div class="text-lbl"><span>📖</span> النص — ارجع إليه</div>
+    <div class="t-row"><div class="t-num">١</div><div class="t-body">كُلِّفَ المحققُ ناصرٌ باستقصاءِ ملابساتِ الاختفاء، فبدأَ بمراجعةِ تسجيلاتِ المراقبةِ وتحليلِ المعطياتِ المتاحة.</div></div>
+    <div class="t-row"><div class="t-num">٢</div><div class="t-body">أظهرتِ التسجيلاتُ أنَّ أمينًا كان آخرَ من غادرَ المختبر، لكنَّها كشفت مرورَ شخصٍ مجهولِ الهويةِ في الممرِّ قبلَ دقائقَ.</div></div>
+    <div class="t-row"><div class="t-num">٣</div><div class="t-body">استوقفته ورقةٌ صغيرةٌ انزلقت خلفَ أحدِ الأدراجِ وأُهملت طويلًا.</div></div>
+    <div class="t-row"><div class="t-num">٤</div><div class="t-body">لم تتضمنِ الورقةُ سوى أرقامٍ متباعدةٍ وحرفٍ تكررَ ثلاثَ مرات — شيفرة مقصودة.</div></div>
+    <div class="t-row"><div class="t-num">٥</div><div class="t-body">استجلى ناصرٌ أنَّ الأرقامَ تشيرُ إلى مواقعَ داخلَ خريطةِ المدينة، كلها تقودُ إلى مكانٍ واحد.</div></div>
+  </div>
+
+  <div class="instructions">
+    <div class="instr-title">🔎 مهمة التحقيق</div>
+    <div class="instr-body">صنِّف كل دليل أدناه إلى نوعه الصحيح: <strong>دليل مادي</strong> (شيء محسوس موجود في المكان) · <strong>دليل بشري</strong> (تصرف أو وجود شخص) · <strong>دليل رقمي/وثائقي</strong> (بيانات أو ملفات). استند للنص.</div>
+  </div>
+
+  <div class="evidence-pool" id="evPool">
+    <div class="pool-label">بطاقات الأدلة — صنِّفها بالسحب والإفلات</div>
+  </div>
+
+  <div class="columns" id="columnsArea"></div>
+
+  <div class="score-bar">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray);">النتيجة</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:16px;font-weight:700;" id="scoreVal">—</div>
+  </div>
+  <div class="action-row">
+    <button class="action-btn primary" id="checkBtn">تحقق من التصنيف ✓</button>
+    <button class="action-btn secondary" id="resetBtn">إعادة 🔄</button>
+  </div>
+
+  <div id="secretPanel">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray-lt);margin-bottom:12px;">🎉 صنَّفت الأدلة بشكل صحيح!</div>
+    <div class="secret-code">شِيفْرَة</div>
+    <div style="font-size:13px;color:var(--gray-lt);font-family:'Noto Sans Arabic',sans-serif;margin-bottom:8px;">هذه هي كلمتك السرية لهذا النشاط</div>
+    <div style="font-size:12px;color:var(--mint);font-family:'Noto Sans Arabic',sans-serif;background:rgba(100,217,173,0.1);border-radius:8px;padding:6px 14px;display:inline-block;">📢 أعطِ الكلمة السرية للمعلم حين يطلبها</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = [
+  {id:'physical', label:'🔍 دليل مادي', color:'#FF9B42', bg:'#FFF0E0', desc:'شيء محسوس في المكان'},
+  {id:'human',   label:'👤 دليل بشري', color:'#4A9EE0', bg:'#DBEAFE', desc:'تصرف أو وجود شخص'},
+  {id:'digital',  label:'💾 دليل رقمي/وثائقي', color:'#A78BFA', bg:'#EDE9FE', desc:'بيانات أو ملفات'},
+];
+const EVIDENCE = [
+  {id:0, icon:'📄', text:'ورقة انزلقت خلف الدرج', cat:'physical'},
+  {id:1, icon:'🔢', text:'أرقام متباعدة وحرف متكرر', cat:'physical'},
+  {id:2, icon:'👤', text:'مرور شخص مجهول الهوية', cat:'human'},
+  {id:3, icon:'📹', text:'تسجيلات المراقبة', cat:'digital'},
+  {id:4, icon:'💾', text:'اختفاء الملف ٣٧ من قاعدة البيانات', cat:'digital'},
+  {id:5, icon:'🚪', text:'أمين آخر من غادر المختبر', cat:'human'},
+  {id:6, icon:'🗺️', text:'مواقع محددة على خريطة المدينة', cat:'digital'},
+];
+
+const arabicNums=['٠','١','٢','٣','٤','٥','٦','٧'];
+let placements = {}; // evId -> catId
+let checked = false;
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function launchConfetti(){const colors=['#FFE164','#64D9AD','#FF9B42','#4A9EE0','#A78BFA'];for(let i=0;i<70;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*0.8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}}
+
+function buildPool() {
+  const pool = document.getElementById('evPool');
+  const existing = pool.querySelector('.pool-label');
+  pool.innerHTML = '';
+  pool.appendChild(existing);
+  EVIDENCE.filter(e => !Object.keys(placements).includes(String(e.id))).forEach(ev => {
+    pool.appendChild(createCard(ev));
+  });
+}
+
+function createCard(ev, inZone=false) {
+  const card = document.createElement('div');
+  card.className = 'ev-card';
+  card.draggable = true;
+  card.dataset.id = ev.id;
+  card.innerHTML = `<span class="ev-icon">${ev.icon}</span><span class="ev-text">${ev.text}</span>`;
+  if (inZone) {
+    const removeBtn = document.createElement('button');
+    removeBtn.style.cssText = 'background:none;border:none;cursor:pointer;font-size:14px;opacity:.5;padding:0;flex-shrink:0;';
+    removeBtn.textContent = '✕';
+    removeBtn.addEventListener('click', () => { delete placements[ev.id]; buildColumns(); buildPool(); });
+    card.appendChild(removeBtn);
+  }
+  card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', ev.id); card.classList.add('dragging'); });
+  card.addEventListener('dragend', () => card.classList.remove('dragging'));
+  return card;
+}
+
+function buildColumns() {
+  const area = document.getElementById('columnsArea');
+  area.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const col = document.createElement('div');
+    col.innerHTML = `
+      <div class="col-header" style="background:${cat.color};color:white;">${cat.label}<br><small style="font-size:10px;opacity:.85;">${cat.desc}</small></div>
+      <div class="drop-zone" id="zone-${cat.id}" data-cat="${cat.id}" style="background:${cat.bg};border:2px dashed ${cat.color};border-top:none;"></div>
+    `;
+    area.appendChild(col);
+    const zone = col.querySelector('.drop-zone');
+    // Place already classified items
+    Object.entries(placements).forEach(([evId, catId]) => {
+      if (catId === cat.id) {
+        const ev = EVIDENCE.find(e => e.id === parseInt(evId));
+        if (ev) zone.appendChild(createCard(ev, true));
+      }
+    });
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      const id = parseInt(e.dataTransfer.getData('text/plain'));
+      if (!isNaN(id)) {
+        placements[id] = cat.id;
+        buildColumns();
+        buildPool();
+      }
+    });
+  });
+}
+
+document.getElementById('checkBtn').addEventListener('click', () => {
+  if (Object.keys(placements).length < EVIDENCE.length) { showToast('📌 صنِّف جميع الأدلة أولاً'); return; }
+  checked = true;
+  let score = 0;
+  EVIDENCE.forEach(ev => {
+    const isCorrect = placements[ev.id] === ev.cat;
+    if (isCorrect) score++;
+    // Find card in zone and color it
+    const zone = document.getElementById('zone-' + placements[ev.id]);
+    if (zone) {
+      zone.querySelectorAll('.ev-card').forEach(card => {
+        if (parseInt(card.dataset.id) === ev.id) {
+          card.style.borderColor = isCorrect ? '#22C55E' : '#FF5A5A';
+          card.style.background = isCorrect ? '#F0FDF4' : '#FFF1F1';
+        }
+      });
+    }
+  });
+  document.getElementById('scoreVal').textContent = arabicNums[score] + ' / ' + arabicNums[EVIDENCE.length] + ' صحيح';
+  if (score === EVIDENCE.length) {
+    document.getElementById('secretPanel').style.display = 'block';
+    document.getElementById('secretPanel').scrollIntoView({behavior:'smooth',block:'center'});
+    launchConfetti();
+    showToast('🎉 الكلمة السرية: شِيفْرَة');
+    document.getElementById('checkBtn').disabled = true;
+  } else {
+    showToast(arabicNums[score] + ' من ' + arabicNums[EVIDENCE.length] + ' صحيح — راجع التصنيفات الخاطئة');
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  placements = {}; checked = false;
+  document.getElementById('secretPanel').style.display = 'none';
+  document.getElementById('checkBtn').disabled = false;
+  document.getElementById('scoreVal').textContent = '—';
+  buildColumns(); buildPool();
+});
+
+document.addEventListener('DOMContentLoaded', () => { buildColumns(); buildPool(); });
+</script>
+</body>
+</html>

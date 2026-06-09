@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نشاط ٢ — فك الشيفرة</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F9F5F0;--cream-dk:#EDE6DB;--mint:#64D9AD;--mint-dk:#3BB58A;--mint-lt:#C8F5E5;--yellow:#FFE164;--yw-dk:#C8A800;--ywlt:#FFFACD;--black:#1A1A1A;--gray:#8C8579;--gray-lt:#C5BFB8;--orange:#FF9B42;--blue:#4A9EE0;--bluelt:#DBEAFE;--red:#FF5A5A;--green:#22C55E;--purple:#A78BFA;--purplelt:#EDE9FE;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Naskh Arabic',serif;background:var(--cream);color:var(--black);min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(180,165,150,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(180,165,150,.15) 1px,transparent 1px);background-size:25px 25px;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.session-tag{background:var(--purple);color:white;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;border:2px solid var(--black);}
+.text-card{background:var(--black);border-radius:12px;padding:16px 20px;margin-bottom:16px;}
+.t-row{display:flex;gap:8px;margin-bottom:6px;}
+.t-num{background:var(--yellow);border-radius:3px;width:18px;height:18px;min-width:18px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:10px;font-weight:700;color:var(--black);margin-top:2px;flex-shrink:0;}
+.t-body{font-size:13px;color:white;line-height:1.9;}
+
+/* Progress */
+.prog-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);margin-bottom:6px;text-align:center;}
+.prog-wrap{background:var(--cream-dk);border-radius:8px;height:10px;margin-bottom:20px;border:1.5px solid var(--gray-lt);}
+.prog-bar{background:var(--purple);height:10px;border-radius:8px;width:0%;transition:width 0.5s;}
+
+/* Stage card */
+.stage-card{background:white;border:2px solid var(--cream-dk);border-radius:14px;padding:18px 20px;margin-bottom:16px;}
+.stage-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.stage-num{background:var(--black);color:var(--yellow);border-radius:8px;padding:4px 12px;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;}
+.stage-title{font-family:'Noto Sans Arabic',sans-serif;font-size:15px;font-weight:700;color:var(--black);}
+.stage-q{font-size:15px;line-height:1.9;margin-bottom:14px;color:var(--black);}
+
+/* MCQ options */
+.options{display:flex;flex-direction:column;gap:8px;}
+.opt-btn{background:var(--cream);border:2px solid var(--cream-dk);border-radius:10px;padding:10px 14px;font-family:'Noto Naskh Arabic',serif;font-size:15px;color:var(--black);cursor:pointer;text-align:right;transition:all 0.15s;display:flex;align-items:center;gap:8px;}
+.opt-btn:hover:not(:disabled){border-color:var(--purple);background:var(--purplelt);}
+.opt-btn.correct{background:var(--mint-lt);border-color:var(--mint-dk);color:var(--mint-dk);}
+.opt-btn.wrong{background:#FFE4E4;border-color:var(--red);color:var(--red);animation:shake .4s;}
+.opt-btn.reveal{background:var(--mint-lt);border-color:var(--mint-dk);color:var(--mint-dk);}
+.opt-btn:disabled{cursor:default;}
+.opt-letter{background:#ddd;border-radius:4px;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;flex-shrink:0;}
+.opt-btn.correct .opt-letter,.opt-btn.reveal .opt-letter{background:var(--mint-dk);color:white;}
+.opt-btn.wrong .opt-letter{background:var(--red);color:white;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{display:none;margin-top:10px;padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.8;}
+.feedback.show{display:block;}
+.feedback.correct{background:var(--mint-lt);border:1.5px solid var(--mint-dk);color:var(--mint-dk);}
+.feedback.hint{background:var(--ywlt);border:1.5px solid var(--yw-dk);color:#7c5e00;}
+
+/* Open answer */
+.open-area{width:100%;background:var(--cream);border:2px solid var(--cream-dk);border-radius:10px;padding:12px 14px;font-family:'Noto Naskh Arabic',serif;font-size:15px;resize:none;outline:none;direction:rtl;min-height:80px;transition:border-color 0.2s;}
+.open-area:focus{border-color:var(--purple);}
+.submit-btn{margin-top:10px;background:var(--black);color:var(--yellow);border:2px solid var(--black);border-radius:10px;padding:10px 24px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;cursor:pointer;width:100%;}
+
+/* secret */
+#secretPanel{display:none;background:var(--black);border:3px solid var(--yellow);border-radius:16px;padding:22px 26px;margin-bottom:20px;text-align:center;box-shadow:5px 5px 0 var(--yellow);}
+.secret-code{font-family:'Noto Sans Arabic',sans-serif;font-size:34px;font-weight:700;color:var(--yellow);letter-spacing:4px;margin-bottom:10px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--black);color:white;padding:10px 22px;border-radius:30px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;z-index:200;transition:transform 0.35s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;border-radius:2px;animation:confettiFall linear forwards;z-index:300;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="session-tag">نشاط ٢ · فك الشيفرة</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--gray);">You Do Together · S2</div>
+  </div>
+
+  <div class="text-card">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--gray-lt);margin-bottom:10px;"><span style="color:var(--yellow);">📖</span> النص — ارجع إليه في كل سؤال</div>
+    <div class="t-row"><div class="t-num">١</div><div class="t-body">كُلِّفَ المحققُ ناصرٌ باستقصاءِ ملابساتِ الاختفاء، فبدأَ بمراجعةِ تسجيلاتِ المراقبةِ وتحليلِ المعطياتِ المتاحة.</div></div>
+    <div class="t-row"><div class="t-num">٢</div><div class="t-body">أظهرتِ التسجيلاتُ أنَّ أمينًا كان آخرَ من غادرَ المختبر، لكنَّها كشفت مرورَ شخصٍ مجهولِ الهويةِ في الممرِّ نفسه قبلَ دقائق.</div></div>
+    <div class="t-row"><div class="t-num">٣</div><div class="t-body">استوقفته ورقةٌ صغيرةٌ انزلقت خلفَ أحدِ الأدراجِ وأُهملت طويلًا.</div></div>
+    <div class="t-row"><div class="t-num">٤</div><div class="t-body">لم تتضمنِ الورقةُ سوى أرقامٍ متباعدةٍ وحرفٍ تكررَ ثلاثَ مرات — شيفرة مقصودة.</div></div>
+    <div class="t-row"><div class="t-num">٥</div><div class="t-body">استجلى ناصرٌ أنَّ الأرقامَ تشيرُ إلى مواقعَ داخلَ خريطةِ المدينة، كلها تقودُ إلى مكانٍ واحد.</div></div>
+  </div>
+
+  <div class="prog-label" id="progLabel">المرحلة ١ من ٤</div>
+  <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+
+  <div id="stagesArea"></div>
+
+  <div id="secretPanel">
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--gray-lt);margin-bottom:12px;">🔍 محقق بارع! فككت الشيفرة واستنتجت الدوافع</div>
+    <div class="secret-code">اسْتَجْلَى</div>
+    <div style="font-size:13px;color:var(--gray-lt);font-family:'Noto Sans Arabic',sans-serif;margin-bottom:8px;">هذه هي كلمتك السرية لهذا النشاط</div>
+    <div style="font-size:12px;color:var(--mint);font-family:'Noto Sans Arabic',sans-serif;background:rgba(100,217,173,0.1);border-radius:8px;padding:6px 14px;display:inline-block;">📢 أعطِ الكلمة السرية للمعلم حين يطلبها</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STAGES = [
+  {
+    type:'mcq',
+    title:'المرحلة ١ — فهم الغرض',
+    q:'لماذا "استوقفته" الورقة المنزلقة خلف الدرج وليس غيرها من الأشياء؟',
+    options:[
+      'لأنها كانت الشيء الوحيد في المكتب',
+      'لأن موضعها غير الطبيعي ووجودها المنسي يلفت انتباه المحقق المدرَّب',
+      'لأن اسم أمين مكتوب عليها بوضوح',
+      'لأن الأدراج كانت مفتوحة والورقة ظاهرة',
+    ],
+    correct:1,
+    feedback:'✓ دقيق — "استوقفته" تعني أن شيئاً ما في موضع الورقة أو طبيعتها استدعى الانتباه. المحقق المدرَّب يلاحظ ما يبدو عادياً لكنه في غير محله.'
+  },
+  {
+    type:'mcq',
+    title:'المرحلة ٢ — تحليل الدليل',
+    q:'ما الذي يجعل الأرقامَ "شيفرةً مقصودة" وليس مجرد كتابة عشوائية؟',
+    options:[
+      'لأن الأرقام كانت كبيرة الحجم وواضحة',
+      'لأن الورقة وُجدت في مكتب الباحث',
+      'لأن حرفاً واحداً تكرر ثلاث مرات ضمن الأرقام بتناسق غير عشوائي',
+      'لأن ناصر هو محقق متخصص في الشيفرات',
+    ],
+    correct:2,
+    feedback:'✓ صحيح — التكرار المنتظم لحرف واحد ثلاث مرات داخل الأرقام هو ما يشير إلى قصد وتخطيط، لأن العشوائية لا تُنتج هذا التناسق.'
+  },
+  {
+    type:'mcq',
+    title:'المرحلة ٣ — استنتاج النية',
+    q:'هل كان أمين من وضع الورقة أم شخص آخر؟ أي الأدلة من النص يدعم إجابتك؟',
+    options:[
+      'شخص آخر — لأن مجهول الهوية مر في الممر',
+      'أمين — لأن الورقة كانت في مكتبه وكان آخر من غادر',
+      'لا يمكن الجزم — النص لا يذكر من وضعها بوضوح',
+      'أمين — لأن الشيفرة تحتاج خبيراً مثله',
+    ],
+    correct:2,
+    feedback:'✓ الإجابة الأدق — النص لا يقول صراحةً من وضع الورقة. الدليلان (أمين آخر من غادر + مجهول الهوية مر) كلاهما محتمل. المحقق الجيد لا يقفز إلى استنتاج قبل اكتمال المعطيات.'
+  },
+  {
+    type:'open',
+    title:'المرحلة ٤ — التحليل العميق',
+    q:'لو كنت ناصر المحقق، ما أول خطوة ستفعلها بعد أن استجليتَ أن الأرقام تشير إلى مواقع على الخريطة؟ ولماذا هذه الخطوة بالذات؟',
+    placeholder:'اكتب إجابتك هنا — استند إلى منطق التحقيق...',
+    minLength:30,
+  }
+];
+
+const arabicNums=['٠','١','٢','٣','٤'];
+let stage = 0;
+const stagesDone = {};
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function launchConfetti(){const colors=['#FFE164','#64D9AD','#FF9B42','#A78BFA'];for(let i=0;i<70;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*0.8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}}
+
+function updateProg() {
+  const done = Object.keys(stagesDone).length;
+  document.getElementById('progBar').style.width = (done/STAGES.length*100)+'%';
+  document.getElementById('progLabel').textContent = `المرحلة ${arabicNums[done]} من ${arabicNums[STAGES.length]}`;
+}
+
+function renderStage(idx) {
+  const s = STAGES[idx];
+  const area = document.getElementById('stagesArea');
+
+  // Summary of done stages
+  let html = '';
+  for (let i = 0; i < idx; i++) {
+    html += `<div style="background:var(--mint-lt);border:1.5px solid var(--mint-dk);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--mint-dk);">✓ ${STAGES[i].title} — مكتملة</div>`;
+  }
+
+  if (idx >= STAGES.length) {
+    area.innerHTML = html;
+    document.getElementById('secretPanel').style.display = 'block';
+    document.getElementById('secretPanel').scrollIntoView({behavior:'smooth',block:'center'});
+    launchConfetti();
+    showToast('🎉 الكلمة السرية: اسْتَجْلَى');
+    return;
+  }
+
+  if (s.type === 'mcq') {
+    const letters = ['أ','ب','ج','د'];
+    html += `<div class="stage-card" id="stageCard-${idx}">
+      <div class="stage-header"><span class="stage-num">${s.title}</span></div>
+      <div class="stage-q">${s.q}</div>
+      <div class="options" id="opts-${idx}">
+        ${s.options.map((opt,j)=>`<button class="opt-btn" data-j="${j}" data-idx="${idx}"><span class="opt-letter">${letters[j]}</span>${opt}</button>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${idx}"></div>
+    </div>`;
+  } else {
+    html += `<div class="stage-card" id="stageCard-${idx}">
+      <div class="stage-header"><span class="stage-num">${s.title}</span></div>
+      <div class="stage-q">${s.q}</div>
+      <textarea class="open-area" id="openText-${idx}" placeholder="${s.placeholder}" rows="3"></textarea>
+      <button class="submit-btn" id="submitOpen-${idx}">أرسل إجابتك ✓</button>
+      <div class="feedback" id="fb-${idx}"></div>
+    </div>`;
+  }
+
+  area.innerHTML = html;
+
+  if (s.type === 'mcq') {
+    area.querySelectorAll(`#opts-${idx} .opt-btn`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (stagesDone[idx]) return;
+        const j = parseInt(btn.dataset.j);
+        const isCorrect = j === s.correct;
+        area.querySelectorAll(`#opts-${idx} .opt-btn`).forEach((b,bi) => {
+          if (bi === s.correct) b.classList.add('reveal');
+          if (bi === j && isCorrect) b.classList.add('correct');
+          if (bi === j && !isCorrect) b.classList.add('wrong');
+          b.disabled = true;
+        });
+        const fb = document.getElementById(`fb-${idx}`);
+        fb.className = `feedback show ${isCorrect?'correct':'hint'}`;
+        fb.textContent = isCorrect ? s.feedback : '💡 راجع النص وفكر مجدداً — الإجابة مرتبطة بالتفاصيل المذكورة صراحةً.';
+        if (isCorrect) {
+          stagesDone[idx] = true;
+          updateProg();
+          showToast('✓ ممتاز — انتقل للمرحلة التالية');
+          setTimeout(() => renderStage(idx + 1), 1400);
+        } else {
+          showToast('💡 حاول مجدداً');
+          setTimeout(() => {
+            area.querySelectorAll(`#opts-${idx} .opt-btn`).forEach(b => {
+              b.classList.remove('wrong','reveal','correct');
+              b.disabled = false;
+            });
+            fb.className = 'feedback';
+          }, 2200);
+        }
+      });
+    });
+  } else {
+    document.getElementById(`submitOpen-${idx}`).addEventListener('click', () => {
+      const text = document.getElementById(`openText-${idx}`).value.trim();
+      if (text.length < s.minLength) { showToast('📝 أكتب إجابة أكثر تفصيلاً'); return; }
+      const fb = document.getElementById(`fb-${idx}`);
+      fb.className = 'feedback correct show';
+      fb.textContent = '✓ أحسنت — إجابتك قُدِّمت للمعلم. في التحقيق الجيد: التحقق أولاً من الموقع المشار إليه، مع الاحتفاظ بعنصر المفاجأة.';
+      document.getElementById(`submitOpen-${idx}`).disabled = true;
+      stagesDone[idx] = true;
+      updateProg();
+      setTimeout(() => renderStage(idx + 1), 1400);
+    });
+  }
+
+  document.getElementById(`stageCard-${idx}`)?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.addEventListener('DOMContentLoaded', () => { updateProg(); renderStage(0); });
+</script>
+</body>
+</html>

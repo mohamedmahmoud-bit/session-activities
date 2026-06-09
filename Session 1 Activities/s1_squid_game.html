@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Squid Game S1 — الرسالة الأخيرة</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F9F5F0;--mint:#64D9AD;--mintdk:#3BB58A;--mintlt:#C8F5E5;--yellow:#FFE164;--ywdk:#C8A800;--black:#1A1A1A;--gray:#8C8579;--graylt:#C5BFB8;--orange:#FF9B42;--blue:#4A9EE0;--red:#FF5A5A;--green:#22C55E;--purple:#A78BFA;--white:#FFFFFF;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Naskh Arabic',serif;background:var(--black);color:var(--white);min-height:100vh;direction:rtl;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:30px 30px;pointer-events:none;}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:20px 16px 60px;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.game-tag{background:var(--red);color:white;font-family:'Noto Sans Arabic',sans-serif;font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;border:2px solid white;}
+.title-card{margin-bottom:18px;text-align:center;}
+.title-icon{font-size:52px;margin-bottom:8px;}
+.title-main{font-family:'Noto Sans Arabic',sans-serif;font-size:26px;font-weight:700;color:var(--yellow);margin-bottom:4px;}
+.title-sub{font-size:14px;color:var(--graylt);font-family:'Noto Sans Arabic',sans-serif;}
+.text-panel{background:#111;border:2px solid #333;border-radius:14px;padding:18px 22px;margin-bottom:20px;}
+.text-panel-label{font-family:'Noto Sans Arabic',sans-serif;font-size:12px;font-weight:700;color:var(--red);margin-bottom:12px;}
+.text-sentence{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+.text-num{background:var(--red);border-radius:4px;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:white;margin-top:3px;}
+.text-body{font-size:15px;color:white;line-height:2;}
+.vhl{background:var(--yellow);color:var(--black);border-radius:3px;padding:0 4px;font-weight:700;}
+.scoreboard{background:#111;border:2px solid #333;border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.score-val{font-family:'Noto Sans Arabic',sans-serif;font-size:24px;font-weight:700;color:var(--yellow);}
+.progress-wrap{flex:1;background:#333;border-radius:6px;height:8px;}
+.progress-bar{background:var(--yellow);height:8px;border-radius:6px;width:0%;transition:width 0.4s;}
+.q-dots{display:flex;gap:6px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;}
+.q-dot{width:14px;height:14px;border-radius:50%;border:2px solid #444;background:#1e1e1e;cursor:pointer;transition:all 0.3s;}
+.q-dot.active{border-color:var(--yellow);transform:scale(1.3);}
+.q-dot.correct{background:var(--green);border-color:var(--green);}
+.q-dot.wrong{background:var(--red);border-color:var(--red);}
+.question-card{background:#111;border:2px solid #333;border-radius:16px;padding:20px 22px;margin-bottom:16px;transition:border-color 0.3s;}
+.question-card.correct-q{border-color:var(--green);}
+.question-card.wrong-q{border-color:var(--red);}
+.q-num{font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;color:var(--graylt);margin-bottom:10px;}
+.q-text{font-size:17px;line-height:1.9;margin-bottom:16px;color:white;}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.option-btn{background:#1e1e1e;border:2px solid #444;border-radius:10px;padding:11px 14px;font-family:'Noto Naskh Arabic',serif;font-size:15px;color:white;cursor:pointer;text-align:right;direction:rtl;transition:all 0.15s;display:flex;align-items:flex-start;gap:8px;}
+.option-btn:hover:not(:disabled){border-color:var(--yellow);background:#2a2a1a;}
+.option-btn.selected-correct{background:#0f2e1a;border-color:var(--green);color:var(--green);}
+.option-btn.selected-wrong{background:#2e0f0f;border-color:var(--red);color:var(--red);animation:shake 0.4s;}
+.option-btn.reveal-correct{background:#0f2e1a;border-color:var(--green);color:var(--green);}
+.option-btn:disabled{cursor:default;}
+.opt-letter{background:#333;border-radius:5px;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Arabic',sans-serif;font-size:11px;font-weight:700;flex-shrink:0;}
+.option-btn.selected-correct .opt-letter,.option-btn.reveal-correct .opt-letter{background:var(--green);color:white;}
+.option-btn.selected-wrong .opt-letter{background:var(--red);color:white;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.q-feedback{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.8;}
+.q-feedback.show{display:block;}
+.q-feedback.correct{background:#0f2e1a;border:1.5px solid var(--green);color:#4ade80;}
+.q-feedback.wrong{background:#2e0f0f;border:1.5px solid var(--red);color:#f87171;}
+.nav-row{display:flex;gap:10px;margin-bottom:20px;}
+.nav-btn{flex:1;background:#1e1e1e;border:2px solid #444;border-radius:12px;padding:12px;font-family:'Noto Sans Arabic',sans-serif;font-size:15px;font-weight:700;color:white;cursor:pointer;transition:all 0.15s;}
+.nav-btn:hover:not(:disabled){border-color:var(--yellow);color:var(--yellow);}
+.nav-btn:disabled{opacity:.3;cursor:default;}
+.nav-btn.primary{background:var(--yellow);color:var(--black);border-color:var(--yellow);}
+.complete-screen{display:none;text-align:center;padding:30px 20px;}
+.complete-screen.show{display:block;}
+.complete-icon{font-size:64px;margin-bottom:16px;}
+.complete-title{font-family:'Noto Sans Arabic',sans-serif;font-size:24px;font-weight:700;color:var(--yellow);margin-bottom:8px;}
+.complete-sub{font-size:15px;color:var(--graylt);margin-bottom:24px;}
+.complete-score-box{background:#111;border:2px solid var(--yellow);border-radius:14px;padding:20px;display:inline-block;margin-bottom:20px;}
+.complete-score-num{font-family:'Noto Sans Arabic',sans-serif;font-size:48px;font-weight:700;color:var(--yellow);}
+.retry-btn{background:var(--yellow);border:2px solid var(--black);border-radius:12px;padding:12px 28px;font-family:'Noto Sans Arabic',sans-serif;font-size:16px;font-weight:700;color:var(--black);cursor:pointer;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:white;color:var(--black);padding:10px 22px;border-radius:30px;font-family:'Noto Sans Arabic',sans-serif;font-size:14px;font-weight:700;z-index:200;transition:transform 0.35s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;border-radius:2px;animation:confettiFall linear forwards;z-index:300;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="game-tag">🦑 Squid Game · S1</div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:12px;color:var(--graylt);">نص جديد · نفس المفردات</div>
+  </div>
+  <div class="title-card">
+    <div class="title-icon">📡</div>
+    <div class="title-main">الرسالة الأخيرة</div>
+    <div class="title-sub">نص جديد بنفس مفردات S1 — هل تعرفها في سياق مختلف؟</div>
+  </div>
+
+  <div class="text-panel">
+    <div class="text-panel-label">📖 اقرأ النص الجديد أولاً</div>
+    <div class="text-sentence"><div class="text-num">١</div><div class="text-body">كانت أضواءُ غرفةِ العمليات <span class="vhl">تَتَلَألَأ</span> خلفَ الزجاج الداكن، وكان العميل سامي <span class="vhl">يُوَاصِل</span> تتبُّعَ شبكةٍ إجراميةٍ تعمل في <span class="vhl">سِرِّيَّة</span> تامة.</div></div>
+    <div class="text-sentence"><div class="text-num">٢</div><div class="text-body">وصلَته رسالةٌ <span class="vhl">مُقْتَضَبَة</span> من مخبره الميداني: "الصفقةُ الليلة — الميناء الجنوبي — لا تُفوِّت."</div></div>
+    <div class="text-sentence"><div class="text-num">٣</div><div class="text-body">أثارَ الغموضُ <span class="vhl">ارْتِيَابَه</span>؛ إذ لم يكن المخبر من النوع الذي يُرسل تحذيرات مبهمة دون سبب واضح.</div></div>
+    <div class="text-sentence"><div class="text-num">٤</div><div class="text-body">في صباحِ اليومِ التالي اكتشف أن ملف العملية قد حُذف من <span class="vhl">قَاعِدَة البَيَانَات</span> بطريقةٍ <span class="vhl">مُتَعَمِّدَة</span>، ولم يُبقِ أثرًا.</div></div>
+    <div class="text-sentence"><div class="text-num">٥</div><div class="text-body">كان واضحًا أنَّ أحدهم يريد طيَّ هذه القضية، ولن يتوقف عند حذف الملفات.</div></div>
+  </div>
+
+  <div class="scoreboard" id="scoreboard">
+    <div><div style="font-family:'Noto Sans Arabic',sans-serif;font-size:14px;color:var(--graylt);">نتيجتك</div><div class="score-val" id="scoreVal">٠ / ١٠</div></div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div style="font-family:'Noto Sans Arabic',sans-serif;font-size:13px;color:var(--graylt);" id="qCounter">سؤال ١ من ١٠</div>
+  </div>
+
+  <div class="q-dots" id="qDots"></div>
+  <div id="questionArea"></div>
+  <div class="nav-row" id="navRow">
+    <button class="nav-btn" id="prevBtn" disabled>→ السابق</button>
+    <button class="nav-btn primary" id="nextBtn">التالي ←</button>
+  </div>
+  <div class="complete-screen" id="completeScreen">
+    <div class="complete-icon" id="completeIcon">🦑</div>
+    <div class="complete-title" id="completeTitle">انتهت اللعبة!</div>
+    <div class="complete-sub" id="completeSub"></div>
+    <div class="complete-score-box"><div class="complete-score-num" id="finalScore">٠</div><div style="font-family:'Noto Sans Arabic',sans-serif;font-size:14px;color:var(--graylt);">من ١٠ أسئلة</div></div>
+    <br><button class="retry-btn" id="retryBtn">🔄 العب مجدداً</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── توزيع الإجابات: أ×٣ · ب×٢ · ج×٣ · د×٢
+// ── كل خيار خاطئ من نفس الحقل الدلالي للإجابة الصحيحة
+const QUESTIONS = [
+  {
+    id:1, type:'📚 مفردة',
+    text:'ما معنى "تَتَلَألَأ" كما وردت في الجملة الأولى؟',
+    options:['تنعكس على الزجاج وتُشكِّل ظلالاً','تضيء وتلمع بتقطع كالنجوم','تنبعث منها حرارة شديدة','تُبهر العيون وتسبب الدوار'],
+    correct:1,
+    feedback:'تَتَلَألَأ = تضيء وتلمع بتقطع. الضوء المتقطع خلف الزجاج يُعطي إحساساً بالحركة والحياة.'
+  },
+  {
+    id:2, type:'📚 مفردة',
+    text:'"يُوَاصِل تتبُّعَ شبكة إجرامية" — ما معنى يُوَاصِل؟',
+    options:['بدأ مهمة جديدة من الصفر','يستمر في عمله دون انقطاع','أنهى مهمته بنجاح','يتصل بزملائه بانتظام'],
+    correct:1,
+    feedback:'يُوَاصِل = يستمر دون توقف. العميل لم يبدأ من جديد ولم ينتهِ — هو في منتصف العمل مستمراً.'
+  },
+  {
+    id:3, type:'📚 مفردة',
+    text:'"شبكة تعمل في سِرِّيَّة تامة" — ما الذي تعنيه السِّرِّيَّة هنا؟',
+    options:['تعمل في أوقات غير رسمية','تُحاط بالكتمان وعدم الإفصاح','تستخدم أساليب غير قانونية','تشغّل عملاء مجهولي الهوية'],
+    correct:1,
+    feedback:'السِّرِّيَّة = الكتمان وعدم الإفصاح. الشبكة لا يعلم بوجودها أحد من خارجها.'
+  },
+  {
+    id:4, type:'📚 مفردة',
+    text:'"رسالة مُقْتَضَبَة" — أي هذه الخيارات يعبّر عن معناها بدقة؟',
+    options:['رسالة مشفرة لا يفهمها إلا المُرسَل إليه','رسالة قصيرة موجزة بلا تفاصيل','رسالة مكتوبة بخط اليد','رسالة وصلت في توقيت خاطئ'],
+    correct:1,
+    feedback:'مُقْتَضَبَة = قصيرة موجزة. الرسالة كانت "الصفقة الليلة — الميناء الجنوبي" — جملتان فقط بلا تفسير.'
+  },
+  {
+    id:5, type:'📚 مفردة',
+    text:'"أثار الغموضُ ارْتِيَابَه" — ما معنى الارتياب؟',
+    options:['دهشة مصحوبة بإعجاب','شك وقلق داخلي تجاه شيء غير طبيعي','غضب من تأخر المعلومات','رغبة في التحقق والمعرفة'],
+    correct:2,
+    feedback:'ارتياب = شك وقلق داخلي. العميل لم يُعجَب ولم يغضب — شعر بأن شيئاً ما غير طبيعي يستحق التوقف.'
+  },
+  {
+    id:6, type:'🔍 فهم',
+    text:'لماذا استغرب العميل من رسالة مخبره؟',
+    options:['لأن المخبر لم يذكر اسمه','لأن المخبر لا يُرسل عادةً تحذيرات مبهمة','لأن الرسالة وصلت متأخرة','لأن المخبر لم يسبق أن تواصل معه'],
+    correct:1,
+    feedback:'النص صريح: المخبر "ليس من النوع الذي يُرسل تحذيرات مبهمة دون سبب" — هذا هو سبب الاستغراب.'
+  },
+  {
+    id:7, type:'📚 مفردة',
+    text:'"حُذف من قَاعِدَة البَيَانَات" — ما معنى قاعدة البيانات؟',
+    options:['الملفات الورقية المحفوظة في الأرشيف','قسم الأدلة الجنائية في المبنى','منظومة منظَّمة لحفظ المعلومات واسترجاعها','الخادم الرئيسي للتواصل بين العملاء'],
+    correct:2,
+    feedback:'قاعدة البيانات = منظومة منظَّمة لحفظ المعلومات. يختلف عن الأرشيف الورقي وعن الخادم — هو النظام الإلكتروني للتخزين.'
+  },
+  {
+    id:8, type:'📚 مفردة',
+    text:'"حُذف بطريقة مُتَعَمِّدَة" — ما الفرق بين المتعمَّد والعرضي؟',
+    options:['المتعمَّد يحدث بسرعة والعرضي ببطء','المتعمَّد مقصود بإرادة واضحة والعرضي مصادفة','المتعمَّد يتركُ أثراً والعرضي لا يترك','المتعمَّد يحتاج أدوات والعرضي لا يحتاج'],
+    correct:0,
+    feedback:'خاطئ — الفرق الجوهري: المتعمَّد = مقصود بإرادة واضحة. العرضي = مصادفة دون قصد. السرعة لا علاقة لها بالتعمد.'
+  },
+  {
+    id:9, type:'🧠 تحليل',
+    text:'ما الذي يوحي به "لم يُبقِ أثرًا" بعد حذف الملف؟',
+    options:['أن الحذف كان تقنياً بسبب عطل في النظام','أن من فعله يعرف كيف يخفي الجرائم بعناية','أن الملف لم يكن موجوداً أصلاً','أن النظام تعرَّض لاختراق خارجي'],
+    correct:1,
+    feedback:'عدم ترك أثر يعني خبرة واحترافاً في التخفي — ليس عطلاً ولا اختراقاً بالضرورة، بل تخطيطاً متعمداً.'
+  },
+  {
+    id:10, type:'🧠 تحليل',
+    text:'قارن موقف سامي بموقف أمين في نص S1 — ما القاسم المشترك؟',
+    options:['كلاهما تلقى تحذيراً واختار تجاهله','كلاهما واجه اختفاء ملفٍ سري من قاعدة بيانات','كلاهما عمل في نفس المؤسسة','كلاهما أرسل رسالة مقتضبة قبل الاختفاء'],
+    correct:1,
+    feedback:'القاسم المشترك: اختفاء ملف من قاعدة بيانات بطريقة متعمَّدة — في كلا النصين هذا هو الحدث الأكثر غرابة.'
+  },
+];
+
+const arabicNums=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩','١٠'];
+let currentQ=0,answers=new Array(QUESTIONS.length).fill(null),score=0;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function launchConfetti(){const colors=['#FFE164','#64D9AD','#FF9B42','#4A9EE0','#A78BFA','#FF5A5A'];for(let i=0;i<80;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*0.8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());}}
+function updateDots(){document.querySelectorAll('.q-dot').forEach((dot,i)=>{dot.className='q-dot';if(i===currentQ)dot.classList.add('active');else if(answers[i]===true)dot.classList.add('correct');else if(answers[i]===false)dot.classList.add('wrong');});}
+function updateScoreboard(){document.getElementById('scoreVal').textContent=arabicNums[score]+' / ١٠';document.getElementById('progressBar').style.width=(score/10*100)+'%';document.getElementById('qCounter').textContent='سؤال '+arabicNums[currentQ+1]+' من ١٠';}
+function renderQuestion(idx){const q=QUESTIONS[idx];const area=document.getElementById('questionArea');const isAnswered=answers[idx]!==null;const letters=['أ','ب','ج','د'];area.innerHTML=`<div class="question-card ${isAnswered?(answers[idx]?'correct-q':'wrong-q'):''}" id="qCard"><div class="q-num">${q.type} · سؤال ${arabicNums[idx+1]} من ١٠</div><div class="q-text">${q.text}</div><div class="options-grid">${q.options.map((opt,j)=>`<button class="option-btn ${isAnswered&&j===q.correct?'reveal-correct':''}" data-idx="${j}" ${isAnswered?'disabled':''}><span class="opt-letter">${letters[j]}</span>${opt}</button>`).join('')}</div>${isAnswered?`<div class="q-feedback show ${answers[idx]?'correct':'wrong'}">${answers[idx]?'✓ ':'✗ '}${q.feedback}</div>`:'<div class="q-feedback" id="qFeedback"></div>'}</div>`;if(!isAnswered){area.querySelectorAll('.option-btn').forEach(btn=>{btn.addEventListener('click',()=>handleAnswer(idx,parseInt(btn.dataset.idx)));});}document.getElementById('prevBtn').disabled=idx===0;document.getElementById('nextBtn').textContent=idx===QUESTIONS.length-1?'إنهاء 🏁':'التالي ←';updateDots();updateScoreboard();}
+function handleAnswer(qIdx,optIdx){const q=QUESTIONS[qIdx];const isCorrect=optIdx===q.correct;document.querySelectorAll('.option-btn').forEach(btn=>{btn.disabled=true;const j=parseInt(btn.dataset.idx);if(j===q.correct)btn.classList.add('reveal-correct');if(j===optIdx&&!isCorrect)btn.classList.add('selected-wrong');if(j===optIdx&&isCorrect)btn.classList.add('selected-correct');});const fb=document.getElementById('qFeedback');if(fb){fb.textContent=(isCorrect?'✓ ':'✗ ')+q.feedback;fb.className=`q-feedback show ${isCorrect?'correct':'wrong'}`;}document.getElementById('qCard').classList.add(isCorrect?'correct-q':'wrong-q');if(answers[qIdx]===null){answers[qIdx]=isCorrect;if(isCorrect){score++;showToast('✓ إجابة صحيحة!');}else{showToast('✗ خطأ — الإجابة الصحيحة مُظلَّلة');}}updateDots();updateScoreboard();}
+function goNext(){if(currentQ<QUESTIONS.length-1){currentQ++;renderQuestion(currentQ);}else{showComplete();}}
+function goPrev(){if(currentQ>0){currentQ--;renderQuestion(currentQ);}}
+function showComplete(){document.getElementById('questionArea').style.display='none';document.getElementById('navRow').style.display='none';document.getElementById('qDots').style.display='none';document.getElementById('scoreboard').style.display='none';document.getElementById('completeScreen').classList.add('show');document.getElementById('finalScore').textContent=arabicNums[score];const pct=score/10;let icon,title,sub;if(pct===1){icon='🏆';title='مثالي!';sub='أتقنت مفردات S1 في سياق جديد كلياً!';}else if(pct>=0.7){icon='🥇';title='أداء رائع!';sub=`${arabicNums[score]} من ١٠ صحيح`;}else{icon='💪';title='راجع المفردات';sub=`${arabicNums[score]} من ١٠`;}document.getElementById('completeIcon').textContent=icon;document.getElementById('completeTitle').textContent=title;document.getElementById('completeSub').textContent=sub;if(pct===1)launchConfetti();}
+function retryGame(){currentQ=0;answers=new Array(QUESTIONS.length).fill(null);score=0;['questionArea','navRow','qDots','scoreboard'].forEach(id=>document.getElementById(id).style.display='');document.getElementById('completeScreen').classList.remove('show');renderQuestion(0);}
+document.addEventListener('DOMContentLoaded',()=>{const dotsEl=document.getElementById('qDots');QUESTIONS.forEach((_,i)=>{const dot=document.createElement('div');dot.className='q-dot'+(i===0?' active':'');dot.addEventListener('click',()=>{currentQ=i;renderQuestion(i);});dotsEl.appendChild(dot);});document.getElementById('nextBtn').addEventListener('click',goNext);document.getElementById('prevBtn').addEventListener('click',goPrev);document.getElementById('retryBtn').addEventListener('click',retryGame);renderQuestion(0);});
+</script>
+</body>
+</html>
